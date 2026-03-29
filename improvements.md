@@ -78,7 +78,21 @@
 - **UI/UX Consistency**:
     - Maintained LifeGrid aesthetic with minimalist cards, grids, and dark mode styling.
 
+## [Advanced Analysis & Dashboard Alerts] - 2024-05-29
+- **Management Scorecard**:
+    - Integrated `managementScore` (1-10) into AI Business Analysis.
+    - Implemented a 10-segment grid visualization for management quality, matching the LifeGrid aesthetic.
+- **Price Alerts System**:
+    - Developed a real-time price alert sidebar on the Dashboard.
+    - Automatically identifies and highlights watchlist items trading at or below their Margin of Safety (MOS).
+- **PDF Report Optimization**:
+    - Added `@media print` styles to optimize analysis reports for PDF export/printing.
+    - Implemented `.no-print` utility to ensure clean, professional-looking reports.
+- **Robust Mocking & Stability**:
+    - Improved Firebase client mocking with a nested Proxy to support modular SDK patterns and complex query chains.
+    - Added defensive checks in dashboard calculations (e.g., division-by-zero prevention).
+
 ### Next Steps:
-- Implement PDF export for business analysis reports.
-- Add "Management" scorecard based on CEO performance metrics.
-- Add "Price Alerts" for tickers in the watchlist approaching MOS.
+- Add multi-currency support for international stock exchanges.
+- Implement "Moat" consistency tracking across multiple fiscal years.
+- Add "Meaning" word-cloud or summary visualization based on company mission statements.
