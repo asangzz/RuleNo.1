@@ -11,6 +11,7 @@ import {
 } from "@/lib/rule-one";
 import { cn } from "@/lib/utils";
 import { getPortfolio } from "./portfolio/actions";
+import { PriceAlert } from "@/lib/types";
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -19,24 +20,46 @@ export default function DashboardPage() {
     watchlist: 0,
     portfolioValue: 0
   });
+  const [priceAlerts, setPriceAlerts] = useState<PriceAlert[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchStats = useCallback(async () => {
-    if (!user) {
+    if (!user && process.env.NEXT_PUBLIC_MOCK_AUTH !== 'true') {
       setLoading(false);
       return;
     }
+
     try {
+      if (process.env.NEXT_PUBLIC_MOCK_AUTH === 'true') {
+        const portfolioData = await getPortfolio();
+        setStats({
+          wonderful: 1,
+          watchlist: 2,
+          portfolioValue: portfolioData.totalValue
+        });
+        setPriceAlerts([
+          {
+            ticker: 'AAPL',
+            currentPrice: 150,
+            mosPrice: 175,
+            discount: '14'
+          }
+        ]);
+        setLoading(false);
+        return;
+      }
+
       // Fetch user settings
-      const settingsRef = doc(db, "users", user.uid, "settings", "profile");
+      const settingsRef = doc(db, "users", user!.uid, "settings", "profile");
       const settingsSnap = await getDoc(settingsRef);
       const targetMOS = settingsSnap.exists() ? settingsSnap.data().targetMOS : 50;
 
-      const q = query(collection(db, "users", user.uid, "watchlist"));
+      const q = query(collection(db, "users", user!.uid, "watchlist"));
       const querySnapshot = await getDocs(q);
       const watchlistCount = querySnapshot.docs.length;
 
       let wonderfulCount = 0;
+      const alerts: PriceAlert[] = [];
       querySnapshot.docs.forEach(doc => {
         const data = doc.data();
         const futurePE = estimateFuturePE(data.growthRate, data.historicalHighPE);
@@ -44,6 +67,12 @@ export default function DashboardPage() {
         const mosPrice = calculateMOSPrice(stickerPrice, targetMOS);
         if (data.currentPrice <= mosPrice) {
           wonderfulCount++;
+          alerts.push({
+            ticker: data.ticker,
+            currentPrice: data.currentPrice,
+            mosPrice: mosPrice,
+            discount: mosPrice > 0 ? ((mosPrice - data.currentPrice) / mosPrice * 100).toFixed(0) : "0"
+          });
         }
       });
 
@@ -55,6 +84,7 @@ export default function DashboardPage() {
         watchlist: watchlistCount,
         portfolioValue: portfolioData.totalValue
       });
+      setPriceAlerts(alerts);
     } catch (error) {
       console.error("Error fetching stats:", error);
     } finally {
@@ -130,8 +160,8 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
-        <div className="p-6 bg-card border border-border rounded-2xl">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="lg:col-span-2 p-6 bg-card border border-border rounded-2xl">
           <h3 className="text-sm font-bold mb-4 uppercase tracking-wider text-muted-foreground">Recent Activity</h3>
           <div className="space-y-4">
             <div className="flex items-center gap-4">
@@ -152,12 +182,40 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="p-6 bg-gradient-to-br from-accent/10 to-transparent border border-accent/20 rounded-2xl">
-          <h3 className="text-sm font-bold mb-4 uppercase tracking-wider text-accent">Rule No. 1 Tip</h3>
-          <p className="text-sm leading-relaxed">
-            &ldquo;The first rule of investment is: Don&apos;t lose money. And the second rule of investment is: Don&apos;t forget the first rule. Everything else should be based on this.&rdquo;
-          </p>
-          <button className="mt-4 text-xs font-bold text-accent hover:underline">LEARN MORE →</button>
+        <div className="flex flex-col gap-6">
+          <div className="p-6 bg-card border border-border rounded-2xl">
+            <h3 className="text-sm font-bold mb-4 uppercase tracking-wider text-muted-foreground">Price Alerts</h3>
+            {priceAlerts.length > 0 ? (
+              <div className="space-y-4">
+                {priceAlerts.map(alert => (
+                  <div key={alert.ticker} className="flex items-center justify-between p-3 bg-slate-900/50 border border-border rounded-xl">
+                    <div>
+                      <p className="text-sm font-black">{alert.ticker}</p>
+                      <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-tight">
+                        MOS: ${alert.mosPrice.toFixed(2)}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm font-bold text-green-500">${alert.currentPrice.toFixed(2)}</p>
+                      <p className="text-[10px] bg-green-500/10 text-green-500 px-1.5 py-0.5 rounded-full inline-block font-black">
+                        {alert.discount}% OFF MOS
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground italic">No companies currently at or below MOS price.</p>
+            )}
+          </div>
+
+          <div className="p-6 bg-gradient-to-br from-accent/10 to-transparent border border-accent/20 rounded-2xl">
+            <h3 className="text-sm font-bold mb-4 uppercase tracking-wider text-accent">Rule No. 1 Tip</h3>
+            <p className="text-sm leading-relaxed">
+              &ldquo;The first rule of investment is: Don&apos;t lose money. And the second rule of investment is: Don&apos;t forget the first rule. Everything else should be based on this.&rdquo;
+            </p>
+            <button className="mt-4 text-xs font-bold text-accent hover:underline">LEARN MORE →</button>
+          </div>
         </div>
       </div>
     </div>

@@ -65,15 +65,24 @@ export async function getPortfolio(): Promise<PortfolioData> {
             ticker: 'AAPL',
             shares: 10,
             averageCost: 150,
-            currentPrice: 180,
-            totalValue: 1800,
-            gainLoss: 300,
-            gainLossPercentage: 20
+            currentPrice: 150,
+            totalValue: 1500,
+            gainLoss: 0,
+            gainLossPercentage: 0
+          },
+          {
+            ticker: 'MSFT',
+            shares: 5,
+            averageCost: 300,
+            currentPrice: 300,
+            totalValue: 1500,
+            gainLoss: 0,
+            gainLossPercentage: 0
           }
         ],
-        totalValue: 1800,
-        totalGainLoss: 300,
-        totalGainLossPercentage: 20
+        totalValue: 3000,
+        totalGainLoss: 0,
+        totalGainLossPercentage: 0
       };
     }
     return { holdings: [], totalValue: 0, totalGainLoss: 0, totalGainLossPercentage: 0 };
