@@ -117,3 +117,41 @@ export function analyzeWonderfulBusiness(
 ): boolean {
   return currentPrice <= mosPrice && hasMoat && hasManagement;
 }
+
+/**
+ * Checks if a price is at or below the Margin of Safety (MOS) price.
+ *
+ * @param currentPrice Current stock price
+ * @param mosPrice Calculated MOS price
+ * @returns boolean
+ */
+export function isPriceAtMOS(currentPrice: number, mosPrice: number): boolean {
+  return currentPrice <= mosPrice;
+}
+
+/**
+ * Aggregates Rule No. 1 metrics into a single object.
+ */
+export function calculateRuleOneMetrics(
+  ticker: string,
+  currentPrice: number,
+  eps: number,
+  growthRate: number,
+  historicalHighPE: number,
+  targetMOS: number = 50
+): RuleOneMetrics {
+  const futurePE = estimateFuturePE(growthRate, historicalHighPE);
+  const stickerPrice = calculateStickerPrice(eps, growthRate, futurePE);
+  const mosPrice = calculateMOSPrice(stickerPrice, targetMOS);
+
+  return {
+    ticker,
+    currentPrice,
+    eps,
+    growthRate,
+    peRatio: futurePE,
+    stickerPrice,
+    mosPrice,
+    isWonderful: isPriceAtMOS(currentPrice, mosPrice)
+  };
+}
