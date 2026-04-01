@@ -78,7 +78,19 @@
 - **UI/UX Consistency**:
     - Maintained LifeGrid aesthetic with minimalist cards, grids, and dark mode styling.
 
+## [Reporting & Management Scorecard] - 2024-05-29
+- **Numerical Management Score**:
+    - Updated `AnalysisResult` type to include a 1-10 `managementScore`.
+    - Enhanced AI prompts in `analyzeBusiness` and `compareBusinesses` to request this numerical evaluation.
+- **Management Grid Visualization**:
+    - Implemented a 10-segment grid visualization for the Management score in the Analysis page, following the LifeGrid tracking aesthetic.
+- **Optimized PDF Export**:
+    - Added print-specific CSS in `src/app/globals.css` to hide navigation and non-essential UI elements during report export.
+    - Applied `.no-print` classes to the Analysis page to ensure clean, professional business reports.
+- **Dashboard Price Alerts**:
+    - Added a "Price Alerts" section to the Command Center that automatically identifies buy opportunities from the user's watchlist based on real-time price vs. MOS.
+
 ### Next Steps:
-- Implement PDF export for business analysis reports.
-- Add "Management" scorecard based on CEO performance metrics.
-- Add "Price Alerts" for tickers in the watchlist approaching MOS.
+- Implement email notifications for Price Alerts.
+- Add "Moat" categorization (Brand, Secret, Toll Bridge, Switching, Price).
+- Enhance the historical growth grid with interactive tooltips.
