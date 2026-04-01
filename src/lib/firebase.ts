@@ -2,8 +2,10 @@ import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
+const isMock = process.env.NEXT_PUBLIC_MOCK_AUTH === 'true';
+
 const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || (isMock ? "mock-api-key" : ""),
   authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
   projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
   storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
@@ -12,13 +14,15 @@ const firebaseConfig = {
 };
 
 // Validate that we have at least an API key to avoid confusing "invalid API key" errors
-if (!firebaseConfig.apiKey) {
+if (!firebaseConfig.apiKey && !isMock) {
   console.warn("Firebase API key is missing. Ensure NEXT_PUBLIC_FIREBASE_API_KEY is set in your environment.");
 }
 
 // Initialize Firebase
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+
+// If in mock mode and no API key, provide a dummy auth/db proxy to prevent crashes during initialization
+const auth = !firebaseConfig.apiKey && isMock ? ({} as any) : getAuth(app);
+const db = !firebaseConfig.apiKey && isMock ? ({} as any) : getFirestore(app);
 
 export { app, auth, db };

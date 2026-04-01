@@ -19,6 +19,7 @@ export default function DashboardPage() {
     watchlist: 0,
     portfolioValue: 0
   });
+  const [priceAlerts, setPriceAlerts] = useState<{ ticker: string; price: number; mos: number }[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchStats = useCallback(async () => {
@@ -37,6 +38,8 @@ export default function DashboardPage() {
       const watchlistCount = querySnapshot.docs.length;
 
       let wonderfulCount = 0;
+      const alerts: { ticker: string; price: number; mos: number }[] = [];
+
       querySnapshot.docs.forEach(doc => {
         const data = doc.data();
         const futurePE = estimateFuturePE(data.growthRate, data.historicalHighPE);
@@ -44,6 +47,11 @@ export default function DashboardPage() {
         const mosPrice = calculateMOSPrice(stickerPrice, targetMOS);
         if (data.currentPrice <= mosPrice) {
           wonderfulCount++;
+          alerts.push({
+            ticker: data.ticker,
+            price: data.currentPrice,
+            mos: mosPrice
+          });
         }
       });
 
@@ -55,6 +63,7 @@ export default function DashboardPage() {
         watchlist: watchlistCount,
         portfolioValue: portfolioData.totalValue
       });
+      setPriceAlerts(alerts);
     } catch (error) {
       console.error("Error fetching stats:", error);
     } finally {
@@ -130,7 +139,31 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="lg:col-span-2 p-6 bg-card border border-border rounded-2xl">
+          <h3 className="text-sm font-bold mb-4 uppercase tracking-wider text-muted-foreground">Price Alerts</h3>
+          {priceAlerts.length > 0 ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {priceAlerts.map((alert) => (
+                <div key={alert.ticker} className="p-4 bg-green-500/5 border border-green-500/20 rounded-xl flex justify-between items-center group hover:border-green-500/40 transition-colors">
+                  <div>
+                    <h4 className="text-lg font-black text-green-500">{alert.ticker}</h4>
+                    <p className="text-xs text-muted-foreground uppercase font-bold tracking-tighter">Buy Opportunity</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-lg font-bold">${alert.price.toFixed(2)}</p>
+                    <p className="text-[10px] text-green-500/70 font-bold uppercase">MOS: ${alert.mos.toFixed(2)}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="h-32 flex flex-col items-center justify-center border border-dashed border-border rounded-xl">
+              <p className="text-sm text-muted-foreground italic">No buy signals detected in your watchlist.</p>
+            </div>
+          )}
+        </div>
+
         <div className="p-6 bg-card border border-border rounded-2xl">
           <h3 className="text-sm font-bold mb-4 uppercase tracking-wider text-muted-foreground">Recent Activity</h3>
           <div className="space-y-4">
