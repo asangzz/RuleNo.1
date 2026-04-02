@@ -16,8 +16,13 @@ if (!firebaseConfig.apiKey) {
   console.warn("Firebase API key is missing. Ensure NEXT_PUBLIC_FIREBASE_API_KEY is set in your environment.");
 }
 
+// In mock auth mode, we provide a dummy config to prevent initialization errors
+const finalConfig = process.env.NEXT_PUBLIC_MOCK_AUTH === 'true' && !firebaseConfig.apiKey
+  ? { ...firebaseConfig, apiKey: 'mock-api-key' }
+  : firebaseConfig;
+
 // Initialize Firebase
-const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
+const app = getApps().length > 0 ? getApp() : initializeApp(finalConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 

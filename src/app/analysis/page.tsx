@@ -50,12 +50,12 @@ export default function AnalysisPage() {
 
   return (
     <div className="max-w-6xl mx-auto space-y-8">
-      <header className="text-center space-y-2">
+      <header className="text-center space-y-2 no-print">
         <h2 className="text-3xl font-bold tracking-tight">AI Business Analysis</h2>
         <p className="text-muted-foreground">Rule No. 1 deep-dives and comparisons powered by Gemini 1.5 Pro.</p>
       </header>
 
-      <form onSubmit={handleAnalyze} className="max-w-2xl mx-auto flex gap-2">
+      <form onSubmit={handleAnalyze} className="max-w-2xl mx-auto flex gap-2 no-print">
         <input
           type="text"
           value={tickerInput}
@@ -113,12 +113,44 @@ export default function AnalysisPage() {
               <p className="text-sm leading-relaxed">{singleResult.management}</p>
             </div>
 
-            <div className="p-6 bg-card border border-border rounded-2xl flex flex-col justify-center items-center text-center space-y-2">
-              <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Wonderful Business Score</h3>
-              <div className="text-5xl font-black text-accent">
-                {singleResult.isWonderful ? "YES" : "NO"}
+            <div className="p-6 bg-card border border-border rounded-2xl flex flex-col justify-between space-y-4">
+              <div>
+                <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-4">Management Scorecard</h3>
+                <div className="grid grid-cols-10 gap-1">
+                  {Array.from({ length: 10 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className={cn(
+                        "h-6 rounded-sm transition-all",
+                        i < singleResult.managementScore
+                          ? "bg-purple-500 shadow-[0_0_8px_rgba(168,85,247,0.4)]"
+                          : "bg-slate-800"
+                      )}
+                    />
+                  ))}
+                </div>
+                <div className="flex justify-between mt-2">
+                  <span className="text-[10px] font-bold text-muted-foreground uppercase">Integrity</span>
+                  <span className="text-sm font-black text-purple-400">{singleResult.managementScore}/10</span>
+                  <span className="text-[10px] font-bold text-muted-foreground uppercase">Allocation</span>
+                </div>
               </div>
-              <p className="text-xs text-muted-foreground">Risk Level: {singleResult.riskScore}/10</p>
+
+              <div className="pt-4 border-t border-border flex justify-between items-end">
+                <div>
+                  <p className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Risk Level</p>
+                  <p className="text-xl font-black text-foreground">{singleResult.riskScore}/10</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Wonderful?</p>
+                  <p className={cn(
+                    "text-xl font-black",
+                    singleResult.isWonderful ? "text-accent" : "text-slate-500"
+                  )}>
+                    {singleResult.isWonderful ? "YES" : "NO"}
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -129,7 +161,7 @@ export default function AnalysisPage() {
             </p>
           </div>
 
-          <div className="flex justify-center">
+          <div className="flex justify-center no-print">
             <button
               className="px-6 py-2 border border-border rounded-full text-xs font-bold hover:bg-slate-800 transition-colors"
               onClick={() => window.print()}
@@ -184,8 +216,25 @@ export default function AnalysisPage() {
                   </div>
                 </div>
 
-                <div className="mt-auto pt-4 border-t border-border flex justify-between items-center">
-                  <p className="text-[10px] text-muted-foreground font-bold uppercase">Risk Score: {item.riskScore}/10</p>
+                <div className="mt-auto pt-4 border-t border-border flex flex-col space-y-3">
+                  <div className="grid grid-cols-10 gap-0.5">
+                    {Array.from({ length: 10 }).map((_, i) => (
+                      <div
+                        key={i}
+                        className={cn(
+                          "h-1 rounded-full",
+                          i < item.managementScore ? "bg-purple-500" : "bg-slate-800"
+                        )}
+                      />
+                    ))}
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <p className="text-[10px] text-muted-foreground font-bold uppercase text-center">Risk: {item.riskScore}/10</p>
+                    <p className="text-[10px] text-purple-400 font-bold uppercase text-center">Mgmt: {item.managementScore}/10</p>
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-border flex justify-end items-center">
                   <button
                     onClick={() => {
                       setSingleResult(item);

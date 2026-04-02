@@ -28,3 +28,39 @@ body {
   background: var(--background);
   color: var(--foreground);
 }
+
+@media print {
+  nav, .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: white !important;
+    color: black !important;
+  }
+
+  .bg-card {
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    color: black !important;
+  }
+
+  .text-muted-foreground {
+    color: #475569 !important;
+  }
+
+  .bg-accent\/10, .bg-green-500\/10, .bg-purple-500\/10 {
+    background: #f1f5f9 !important;
+  }
+
+  .border {
+    border-color: #e2e8f0 !important;
+  }
+
+  .max-w-6xl, .max-w-4xl {
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}
