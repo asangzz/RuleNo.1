@@ -41,7 +41,17 @@ export interface AnalysisResult {
   management: string;
   isWonderful: boolean;
   riskScore: number;
+  managementScore: number;
   summary: string;
+}
+
+export interface PriceAlert {
+  ticker: string;
+  name: string;
+  currentPrice: number;
+  mosPrice: number;
+  stickerPrice: number;
+  discount: number;
 }
 
 export interface ComparisonResult {

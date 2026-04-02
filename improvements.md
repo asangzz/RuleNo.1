@@ -78,7 +78,21 @@
 - **UI/UX Consistency**:
     - Maintained LifeGrid aesthetic with minimalist cards, grids, and dark mode styling.
 
+## [Advanced Analysis & Dashboard Alerts] - 2024-05-29
+- **Price Alerts System**:
+    - Implemented `PriceAlert` interface and centralized `calculateRuleOneMetrics` utility in `src/lib/rule-one.ts`.
+    - Added a "Price Alerts" section to the Command Center dashboard to highlight stocks from the watchlist currently trading at or below Margin of Safety (MOS).
+    - Updated dashboard statistics to distinguish between general watchlist items and those "On Sale".
+- **Management Scorecard**:
+    - Enhanced AI business analysis to include a numerical `managementScore` (1-10) based on leadership performance and capital allocation.
+    - Developed a LifeGrid-inspired 10-segment grid visualization for the Management Scorecard in both single-ticker and comparison views.
+- **Optimized PDF Export**:
+    - Implemented CSS `@media print` rules in `src/app/globals.css` to generate high-fidelity analysis reports.
+    - Added `.no-print` classes to exclude navigation and interactive forms from printed reports.
+- **Developer Experience**:
+    - Improved Firebase initialization in `src/lib/firebase.ts` to support a local mock authentication state without requiring real API keys during build/development.
+
 ### Next Steps:
-- Implement PDF export for business analysis reports.
-- Add "Management" scorecard based on CEO performance metrics.
-- Add "Price Alerts" for tickers in the watchlist approaching MOS.
+- Implement automated notification system (Email/Push) for Price Alerts.
+- Add "Moat" specific scorecard to complement the Management Scorecard.
+- Integrate cash flow analysis into the Payback Time calculator.
