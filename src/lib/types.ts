@@ -77,3 +77,12 @@ export interface PortfolioData {
   totalGainLoss: number;
   totalGainLossPercentage: number;
 }
+
+export interface PriceAlert {
+  ticker: string;
+  name: string;
+  currentPrice: number;
+  mosPrice: number;
+  stickerPrice: number;
+  isSale: boolean;
+}
