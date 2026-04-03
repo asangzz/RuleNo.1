@@ -11,13 +11,14 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-// Validate that we have at least an API key to avoid confusing "invalid API key" errors
-if (!firebaseConfig.apiKey) {
-  console.warn("Firebase API key is missing. Ensure NEXT_PUBLIC_FIREBASE_API_KEY is set in your environment.");
-}
+// Handle missing config for mock environments
+const isMockAuth = process.env.NEXT_PUBLIC_MOCK_AUTH === 'true';
+const finalConfig = (!firebaseConfig.apiKey && isMockAuth)
+  ? { ...firebaseConfig, apiKey: "mock-api-key", projectId: "mock-project-id" }
+  : firebaseConfig;
 
 // Initialize Firebase
-const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
+const app = getApps().length > 0 ? getApp() : initializeApp(finalConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 

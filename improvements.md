@@ -78,7 +78,17 @@
 - **UI/UX Consistency**:
     - Maintained LifeGrid aesthetic with minimalist cards, grids, and dark mode styling.
 
+## [Dashboard Price Alerts] - 2024-05-29
+- **Real-time Price Alerts**:
+    - Implemented a "Price Alerts" system on the Command Center dashboard.
+    - Automatically identifies "On Sale" (at or below MOS) and "Near MOS" (within 10%) tickers from the user's watchlist.
+    - Added a dedicated alerts sidebar with minimalist styling and high-contrast status indicators.
+- **Type Safety**:
+    - Added `PriceAlert` interface to `src/lib/types.ts`.
+- **Firebase Reliability**:
+    - Improved `src/lib/firebase.ts` to handle missing API keys when `NEXT_PUBLIC_MOCK_AUTH` is enabled, ensuring stable developer experience.
+
 ### Next Steps:
 - Implement PDF export for business analysis reports.
 - Add "Management" scorecard based on CEO performance metrics.
-- Add "Price Alerts" for tickers in the watchlist approaching MOS.
+- Add automated email/push notifications for price alerts.
