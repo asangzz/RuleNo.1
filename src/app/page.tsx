@@ -19,6 +19,7 @@ export default function DashboardPage() {
     watchlist: 0,
     portfolioValue: 0
   });
+  const [alerts, setAlerts] = useState<{ ticker: string, price: number, mos: number }[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchStats = useCallback(async () => {
@@ -37,15 +38,25 @@ export default function DashboardPage() {
       const watchlistCount = querySnapshot.docs.length;
 
       let wonderfulCount = 0;
+      const priceAlerts: { ticker: string, price: number, mos: number }[] = [];
+
       querySnapshot.docs.forEach(doc => {
         const data = doc.data();
         const futurePE = estimateFuturePE(data.growthRate, data.historicalHighPE);
         const stickerPrice = calculateStickerPrice(data.eps, data.growthRate, futurePE);
         const mosPrice = calculateMOSPrice(stickerPrice, targetMOS);
+
         if (data.currentPrice <= mosPrice) {
           wonderfulCount++;
+          priceAlerts.push({
+            ticker: data.ticker,
+            price: data.currentPrice,
+            mos: mosPrice
+          });
         }
       });
+
+      setAlerts(priceAlerts);
 
       // Fetch portfolio value
       const portfolioData = await getPortfolio();
@@ -130,7 +141,41 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="p-6 bg-card border border-border rounded-2xl lg:col-span-2">
+          <h3 className="text-sm font-bold mb-4 uppercase tracking-wider text-muted-foreground">Price Alerts</h3>
+          <div className="space-y-4">
+            {loading ? (
+              <p className="text-sm text-muted-foreground animate-pulse">Checking watchlist prices...</p>
+            ) : alerts.length > 0 ? (
+              alerts.map((alert) => (
+                <div key={alert.ticker} className="flex items-center justify-between p-3 bg-green-500/5 border border-green-500/10 rounded-xl">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-green-500/10 rounded-lg flex items-center justify-center font-bold text-green-500">
+                      {alert.ticker}
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold">Trading below MOS</p>
+                      <p className="text-xs text-muted-foreground">Target: ${alert.mos.toFixed(2)}</p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-sm font-bold text-green-500">${alert.price.toFixed(2)}</p>
+                    <p className="text-[10px] font-bold uppercase text-muted-foreground">Current Price</p>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="flex flex-col items-center justify-center py-8 text-center">
+                <div className="w-12 h-12 bg-slate-800 rounded-full flex items-center justify-center mb-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-muted-foreground"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <p className="text-sm text-muted-foreground font-medium">No active buy signals from your watchlist.</p>
+              </div>
+            )}
+          </div>
+        </div>
+
         <div className="p-6 bg-card border border-border rounded-2xl">
           <h3 className="text-sm font-bold mb-4 uppercase tracking-wider text-muted-foreground">Recent Activity</h3>
           <div className="space-y-4">
