@@ -105,12 +105,34 @@ export default function AnalysisPage() {
               <p className="text-sm leading-relaxed">{singleResult.moat}</p>
             </div>
 
-            <div className="p-6 bg-card border border-border rounded-2xl">
+            <div className="p-6 bg-card border border-border rounded-2xl md:col-span-2">
               <div className="flex justify-between items-start mb-4">
-                <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Management</h3>
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Management</h3>
+                  <p className="text-sm leading-relaxed mt-2">{singleResult.management}</p>
+                </div>
                 <span className="text-xs px-2 py-1 bg-purple-500/10 text-purple-500 rounded-full font-bold">LEADERSHIP</span>
               </div>
-              <p className="text-sm leading-relaxed">{singleResult.management}</p>
+
+              <div className="mt-6 pt-6 border-t border-border">
+                <div className="flex justify-between items-center mb-4">
+                  <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">Management Scorecard</h4>
+                  <span className="text-lg font-black text-purple-500">{singleResult.managementScore || 0}/10</span>
+                </div>
+                <div className="grid grid-cols-10 gap-1.5">
+                  {Array.from({ length: 10 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className={cn(
+                        "h-8 rounded-sm transition-all",
+                        i < (singleResult.managementScore || 0)
+                          ? "bg-purple-500 shadow-[0_0_10px_rgba(168,85,247,0.2)]"
+                          : "bg-slate-900"
+                      )}
+                    />
+                  ))}
+                </div>
+              </div>
             </div>
 
             <div className="p-6 bg-card border border-border rounded-2xl flex flex-col justify-center items-center text-center space-y-2">
@@ -120,16 +142,26 @@ export default function AnalysisPage() {
               </div>
               <p className="text-xs text-muted-foreground">Risk Level: {singleResult.riskScore}/10</p>
             </div>
+
+            <div className="p-6 bg-card border border-border rounded-2xl flex flex-col justify-center items-center text-center space-y-2">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Moat & Meaning</h3>
+              <div className="flex gap-2">
+                <div className="w-12 h-12 rounded-lg bg-green-500/10 flex items-center justify-center text-green-500 font-bold">M</div>
+                <div className="w-12 h-12 rounded-lg bg-accent/10 flex items-center justify-center text-accent font-bold">M</div>
+              </div>
+              <p className="text-[10px] text-muted-foreground uppercase font-bold mt-2">Verified Criteria</p>
+            </div>
           </div>
 
-          <div className="p-8 bg-gradient-to-br from-accent/5 to-transparent border border-border rounded-3xl">
+          <div className="p-8 bg-gradient-to-br from-accent/5 to-transparent border border-border rounded-3xl relative overflow-hidden">
+            <div className="absolute -right-8 -bottom-8 w-32 h-32 bg-accent/5 rounded-full blur-3xl"></div>
             <h3 className="text-lg font-bold mb-4">AI Executive Summary - {singleResult.ticker}</h3>
             <p className="text-muted-foreground leading-relaxed italic">
               &ldquo;{singleResult.summary}&rdquo;
             </p>
           </div>
 
-          <div className="flex justify-center">
+          <div className="flex justify-center no-print">
             <button
               className="px-6 py-2 border border-border rounded-full text-xs font-bold hover:bg-slate-800 transition-colors"
               onClick={() => window.print()}
