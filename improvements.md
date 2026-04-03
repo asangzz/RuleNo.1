@@ -78,7 +78,22 @@
 - **UI/UX Consistency**:
     - Maintained LifeGrid aesthetic with minimalist cards, grids, and dark mode styling.
 
+## [Scorecard & Price Alerts] - 2024-05-29
+- **Management Scorecard**:
+    - Enhanced AI Analysis to include a numerical 1-10 "Management Score".
+    - Implemented a 10-segment grid visualization for management quality on the Analysis page, following the LifeGrid design language.
+    - Added "Moat & Meaning" status indicators for quick Rule No. 1 verification.
+- **Price Alerts System**:
+    - Developed a "Price Alerts" section on the Dashboard to automatically identify "Buy Now" (at or below MOS) and "Near MOS" (within 10%) opportunities from the user's watchlist.
+    - Integrated real-time price comparisons with user-defined Margin of Safety (MOS).
+- **PDF Report Optimization**:
+    - Implemented `@media print` CSS rules to hide navigation, buttons, and background gradients for high-fidelity report printing.
+    - Added `.no-print` utility classes to exclude interactive UI elements from exported analysis reports.
+- **Type Safety & Reliability**:
+    - Updated `src/lib/types.ts` with `managementScore` and `PriceAlert` interfaces.
+    - Refined Gemini 1.5 Pro prompts for structured numerical data output.
+
 ### Next Steps:
-- Implement PDF export for business analysis reports.
-- Add "Management" scorecard based on CEO performance metrics.
-- Add "Price Alerts" for tickers in the watchlist approaching MOS.
+- Implement "Dividends" tracking for the Portfolio simulator.
+- Add a "Rule No. 1 Scorer" that aggregates all 4Ms (Meaning, Moat, Management, Margin of Safety) into a single business health score.
+- Integrate news sentiment analysis for watchlist tickers.
