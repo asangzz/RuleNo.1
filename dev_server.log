@@ -1,0 +1,15 @@
+
+> rule-one@0.1.0 dev
+> next dev
+
+▲ Next.js 16.1.6 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.0.2:3000
+
+✓ Starting...
+✓ Ready in 1085ms
+○ Compiling / ...
+ GET / 200 in 6.7s (compile: 6.0s, render: 705ms)
+ GET /analysis 200 in 1068ms (compile: 958ms, render: 110ms)
+ POST /analysis 200 in 30ms (compile: 4ms, render: 26ms)
+ POST /analysis 200 in 20ms (compile: 5ms, render: 15ms)
