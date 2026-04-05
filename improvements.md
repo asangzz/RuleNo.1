@@ -78,7 +78,19 @@
 - **UI/UX Consistency**:
     - Maintained LifeGrid aesthetic with minimalist cards, grids, and dark mode styling.
 
+## [AI Dashboard & Reporting] - 2024-05-29
+- **Price Alerts Dashboard**:
+    - Integrated a "Price Alerts" section in the Command Center that automatically calculates Rule No. 1 buy signals (BUY_NOW, NEAR_MOS) from the user's watchlist.
+    - Implemented a minimalist alert list with visual status indicators (LifeGrid-inspired).
+- **Management Scorecard**:
+    - Enhanced the AI Business Analysis to include a numerical `managementScore` (1-10) for leadership evaluation.
+    - Visualized the score using a 10-segment indicator grid on the Analysis page for both single and comparison views.
+- **PDF Export Optimization**:
+    - Added `@media print` rules in global styles to ensure high-fidelity reporting.
+    - Implemented "no-print" utility classes to hide navigation and interaction elements during report generation.
+- **Mock Environment Stability**:
+    - Improved Firebase initialization to support fallback mock credentials when `NEXT_PUBLIC_MOCK_AUTH='true'`, ensuring stable UI development and automated verification.
+
 ### Next Steps:
-- Implement PDF export for business analysis reports.
-- Add "Management" scorecard based on CEO performance metrics.
-- Add "Price Alerts" for tickers in the watchlist approaching MOS.
+- Add multi-currency support for international tickers.
+- Implement an "Investing Checklist" for manual Rule No. 1 verification.

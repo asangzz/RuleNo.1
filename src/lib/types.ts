@@ -39,6 +39,7 @@ export interface AnalysisResult {
   meaning: string;
   moat: string;
   management: string;
+  managementScore: number; // 1-10
   isWonderful: boolean;
   riskScore: number;
   summary: string;
@@ -76,4 +77,13 @@ export interface PortfolioData {
   totalValue: number;
   totalGainLoss: number;
   totalGainLossPercentage: number;
+}
+
+export type AlertSignal = 'BUY_NOW' | 'NEAR_MOS';
+
+export interface PriceAlert {
+  ticker: string;
+  currentPrice: number;
+  mosPrice: number;
+  signal: AlertSignal;
 }
