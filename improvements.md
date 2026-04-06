@@ -78,7 +78,21 @@
 - **UI/UX Consistency**:
     - Maintained LifeGrid aesthetic with minimalist cards, grids, and dark mode styling.
 
+## [Advanced Analysis & Dashboard Alerts] - 2024-05-29
+- **Management Scorecard**:
+    - Enhanced AI analysis to include a numerical `managementScore` (1-10) evaluating CEO and leadership.
+    - Visualized the score using a 10-segment minimalist grid in both single analysis and comparison views.
+- **Price Alerts System**:
+    - Implemented a "Price Alerts" section on the Command Center dashboard.
+    - Logic: Categorizes tickers as 'BUY NOW' (price ≤ MOS) or 'NEAR MOS' (within 10% threshold).
+    - Prioritizes 'BUY NOW' signals using a robust sorting algorithm.
+- **Optimized PDF Export**:
+    - Added `@media print` rules to `globals.css` for clean, professional reports.
+    - Implemented `.no-print` utility class to hide navigation and interactive forms during printing.
+- **Developer Experience & Build Resilience**:
+    - Improved `src/lib/firebase.ts` to handle missing environment variables during static generation builds when `NEXT_PUBLIC_MOCK_AUTH` is enabled.
+
 ### Next Steps:
-- Implement PDF export for business analysis reports.
-- Add "Management" scorecard based on CEO performance metrics.
-- Add "Price Alerts" for tickers in the watchlist approaching MOS.
+- Implement multi-currency support for international stock exchanges.
+- Add "Moat" durability indicators based on 10-year ROIC trends.
+- Enhance AI summary with specific "Rule No. 1" buy/sell recommendations.
