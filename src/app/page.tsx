@@ -19,6 +19,7 @@ export default function DashboardPage() {
     watchlist: 0,
     portfolioValue: 0
   });
+  const [priceAlerts, setPriceAlerts] = useState<{ ticker: string, price: number, mos: number, type: 'BUY_NOW' | 'NEAR_MOS' }[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchStats = useCallback(async () => {
@@ -37,14 +38,37 @@ export default function DashboardPage() {
       const watchlistCount = querySnapshot.docs.length;
 
       let wonderfulCount = 0;
+      const alerts: { ticker: string, price: number, mos: number, type: 'BUY_NOW' | 'NEAR_MOS' }[] = [];
+
       querySnapshot.docs.forEach(doc => {
         const data = doc.data();
         const futurePE = estimateFuturePE(data.growthRate, data.historicalHighPE);
         const stickerPrice = calculateStickerPrice(data.eps, data.growthRate, futurePE);
         const mosPrice = calculateMOSPrice(stickerPrice, targetMOS);
+
         if (data.currentPrice <= mosPrice) {
           wonderfulCount++;
+          alerts.push({
+            ticker: data.ticker,
+            price: data.currentPrice,
+            mos: mosPrice,
+            type: 'BUY_NOW'
+          });
+        } else if (data.currentPrice <= mosPrice * 1.1) {
+          alerts.push({
+            ticker: data.ticker,
+            price: data.currentPrice,
+            mos: mosPrice,
+            type: 'NEAR_MOS'
+          });
         }
+      });
+
+      // Sort alerts to show BUY_NOW first: BUY_NOW (-1) comes before NEAR_MOS (1)
+      alerts.sort((a, b) => {
+        if (a.type === 'BUY_NOW' && b.type !== 'BUY_NOW') return -1;
+        if (a.type !== 'BUY_NOW' && b.type === 'BUY_NOW') return 1;
+        return 0;
       });
 
       // Fetch portfolio value
@@ -55,6 +79,7 @@ export default function DashboardPage() {
         watchlist: watchlistCount,
         portfolioValue: portfolioData.totalValue
       });
+      setPriceAlerts(alerts);
     } catch (error) {
       console.error("Error fetching stats:", error);
     } finally {
@@ -130,6 +155,52 @@ export default function DashboardPage() {
         </div>
       </div>
 
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="lg:col-span-2 p-6 bg-card border border-border rounded-2xl">
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Price Alerts</h3>
+            <span className="text-[10px] px-2 py-0.5 bg-accent/10 text-accent rounded-full font-bold">REAL-TIME</span>
+          </div>
+
+          {loading ? (
+            <div className="space-y-4">
+              {[1, 2, 3].map(i => (
+                <div key={i} className="h-16 bg-slate-800/50 rounded-xl animate-pulse" />
+              ))}
+            </div>
+          ) : priceAlerts.length > 0 ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {priceAlerts.map(alert => (
+                <div key={alert.ticker} className="p-4 bg-slate-900/50 border border-border rounded-xl flex items-center justify-between">
+                  <div>
+                    <h4 className="font-bold">{alert.ticker}</h4>
+                    <p className="text-xs text-muted-foreground">${alert.price.toFixed(2)} / MOS: ${alert.mos.toFixed(2)}</p>
+                  </div>
+                  <div className={cn(
+                    "px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-tighter",
+                    alert.type === 'BUY_NOW' ? "bg-green-500 text-green-950" : "bg-yellow-500/10 text-yellow-500 border border-yellow-500/20"
+                  )}>
+                    {alert.type === 'BUY_NOW' ? "BUY NOW" : "NEAR MOS"}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="py-12 text-center">
+              <p className="text-sm text-muted-foreground italic">No immediate buy opportunities found in your watchlist.</p>
+            </div>
+          )}
+        </div>
+
+        <div className="p-6 bg-gradient-to-br from-accent/10 to-transparent border border-accent/20 rounded-2xl flex flex-col">
+          <h3 className="text-sm font-bold mb-4 uppercase tracking-wider text-accent">Rule No. 1 Tip</h3>
+          <p className="text-sm leading-relaxed flex-1">
+            &ldquo;The first rule of investment is: Don&apos;t lose money. And the second rule of investment is: Don&apos;t forget the first rule. Everything else should be based on this.&rdquo;
+          </p>
+          <button className="mt-4 text-xs font-bold text-accent hover:underline text-left">LEARN MORE →</button>
+        </div>
+      </div>
+
       <div className="grid gap-6 md:grid-cols-2">
         <div className="p-6 bg-card border border-border rounded-2xl">
           <h3 className="text-sm font-bold mb-4 uppercase tracking-wider text-muted-foreground">Recent Activity</h3>
@@ -152,13 +223,6 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="p-6 bg-gradient-to-br from-accent/10 to-transparent border border-accent/20 rounded-2xl">
-          <h3 className="text-sm font-bold mb-4 uppercase tracking-wider text-accent">Rule No. 1 Tip</h3>
-          <p className="text-sm leading-relaxed">
-            &ldquo;The first rule of investment is: Don&apos;t lose money. And the second rule of investment is: Don&apos;t forget the first rule. Everything else should be based on this.&rdquo;
-          </p>
-          <button className="mt-4 text-xs font-bold text-accent hover:underline">LEARN MORE →</button>
-        </div>
       </div>
     </div>
   );
