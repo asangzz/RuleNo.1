@@ -28,3 +28,50 @@ body {
   background: var(--background);
   color: var(--foreground);
 }
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: white !important;
+    color: black !important;
+  }
+
+  .bg-card {
+    background: transparent !important;
+    border: 1px solid #e2e8f0 !important;
+  }
+
+  .text-muted-foreground {
+    color: #475569 !important;
+  }
+
+  .text-accent, .text-green-500, .text-purple-500 {
+    color: black !important;
+    font-weight: bold !important;
+  }
+
+  /* Force background colors for grids in print */
+  .bg-purple-500 {
+    background-color: #a855f7 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .bg-slate-800 {
+    background-color: #1e293b !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .border, .border-border {
+    border-color: #e2e8f0 !important;
+  }
+
+  /* Reset layout for print */
+  main {
+    padding: 0 !important;
+  }
+}

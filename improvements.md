@@ -78,7 +78,18 @@
 - **UI/UX Consistency**:
     - Maintained LifeGrid aesthetic with minimalist cards, grids, and dark mode styling.
 
+## [Advanced Analysis & Reporting] - 2024-05-29
+- **Dashboard Price Alerts**:
+    - Implemented "Price Alerts" section on the Command Center to highlight "BUY_NOW" (at/below MOS) and "NEAR_MOS" (within 10% of MOS) opportunities.
+    - Added sorting logic to prioritize immediate buy signals.
+- **Enhanced Management Scoring**:
+    - Updated AI analysis to provide a numerical `managementScore` (1-10) based on Rule No. 1 criteria.
+    - Implemented a high-quality 10-segment grid visualization for management quality on the Analysis and Comparison pages.
+- **PDF Export Optimization**:
+    - Added comprehensive `@media print` styles in `src/app/globals.css` for professional, high-contrast PDF reports.
+    - Implemented `.no-print` utility class to clean up the UI (hiding sidebar and forms) when generating reports.
+
 ### Next Steps:
-- Implement PDF export for business analysis reports.
-- Add "Management" scorecard based on CEO performance metrics.
-- Add "Price Alerts" for tickers in the watchlist approaching MOS.
+- Implement a "Moat Discovery" tool to help users identify business moats (Brand, Secret, Toll Bridge, Switching, Price).
+- Add historical PE ratio visualization to the Watchlist expanded view.
+- Integrate automated "Rule No. 1" score aggregation across Moat, Management, and Meaning.
