@@ -42,6 +42,7 @@ export interface AnalysisResult {
   isWonderful: boolean;
   riskScore: number;
   summary: string;
+  managementScore: number;
 }
 
 export interface ComparisonResult {
@@ -76,4 +77,11 @@ export interface PortfolioData {
   totalValue: number;
   totalGainLoss: number;
   totalGainLossPercentage: number;
+}
+
+export interface PriceAlert {
+  ticker: string;
+  currentPrice: number;
+  mosPrice: number;
+  type: 'BUY_NOW' | 'NEAR_MOS';
 }
