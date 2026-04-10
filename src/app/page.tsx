@@ -5,11 +5,10 @@ import { db } from "@/lib/firebase";
 import { collection, getDocs, query, doc, getDoc } from "firebase/firestore";
 import { useAuth } from "@/context/AuthContext";
 import {
-  calculateStickerPrice,
-  calculateMOSPrice,
-  estimateFuturePE
+  calculateRuleOneMetrics
 } from "@/lib/rule-one";
 import { cn } from "@/lib/utils";
+import { PriceAlert } from "@/lib/types";
 import { getPortfolio } from "./portfolio/actions";
 
 export default function DashboardPage() {
@@ -19,6 +18,7 @@ export default function DashboardPage() {
     watchlist: 0,
     portfolioValue: 0
   });
+  const [alerts, setAlerts] = useState<PriceAlert[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchStats = useCallback(async () => {
@@ -37,14 +37,40 @@ export default function DashboardPage() {
       const watchlistCount = querySnapshot.docs.length;
 
       let wonderfulCount = 0;
+      const newAlerts: PriceAlert[] = [];
+
       querySnapshot.docs.forEach(doc => {
         const data = doc.data();
-        const futurePE = estimateFuturePE(data.growthRate, data.historicalHighPE);
-        const stickerPrice = calculateStickerPrice(data.eps, data.growthRate, futurePE);
-        const mosPrice = calculateMOSPrice(stickerPrice, targetMOS);
-        if (data.currentPrice <= mosPrice) {
+        const { mosPrice, isPriceAtMOS } = calculateRuleOneMetrics(
+          data.currentPrice,
+          data.eps,
+          data.growthRate,
+          data.historicalHighPE,
+          targetMOS
+        );
+
+        if (isPriceAtMOS) {
           wonderfulCount++;
+          newAlerts.push({
+            ticker: data.ticker,
+            currentPrice: data.currentPrice,
+            mosPrice: mosPrice,
+            type: 'BUY_NOW'
+          });
+        } else if (data.currentPrice <= mosPrice * 1.1) {
+          newAlerts.push({
+            ticker: data.ticker,
+            currentPrice: data.currentPrice,
+            mosPrice: mosPrice,
+            type: 'NEAR_MOS'
+          });
         }
+      });
+
+      // Sort alerts: BUY_NOW first
+      newAlerts.sort((a, b) => {
+        if (a.type === b.type) return 0;
+        return a.type === 'BUY_NOW' ? -1 : 1;
       });
 
       // Fetch portfolio value
@@ -55,6 +81,7 @@ export default function DashboardPage() {
         watchlist: watchlistCount,
         portfolioValue: portfolioData.totalValue
       });
+      setAlerts(newAlerts);
     } catch (error) {
       console.error("Error fetching stats:", error);
     } finally {
@@ -76,7 +103,7 @@ export default function DashboardPage() {
         <p className="text-muted-foreground">Welcome back. Your investment journey is on track.</p>
       </header>
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         <div className="p-6 bg-card border border-border rounded-2xl shadow-sm">
           <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">Wonderful Businesses</h3>
           <div className="flex items-baseline gap-2 mt-2">
@@ -93,6 +120,10 @@ export default function DashboardPage() {
           <p className="text-4xl font-bold mt-2">
             {loading ? "..." : `$${stats.portfolioValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
           </p>
+        </div>
+        <div className="p-6 bg-card border border-border rounded-2xl shadow-sm">
+          <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">Active Alerts</h3>
+          <p className="text-4xl font-bold mt-2">{loading ? "..." : alerts.length}</p>
         </div>
       </div>
 
@@ -130,7 +161,45 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="lg:col-span-2 p-6 bg-card border border-border rounded-2xl">
+          <h3 className="text-sm font-bold mb-4 uppercase tracking-wider text-muted-foreground">Price Alerts</h3>
+          {loading ? (
+            <p className="text-sm text-muted-foreground">Scanning watchlist...</p>
+          ) : alerts.length > 0 ? (
+            <div className="space-y-3">
+              {alerts.map((alert) => (
+                <div key={alert.ticker} className="flex items-center justify-between p-3 bg-background border border-border rounded-xl">
+                  <div className="flex items-center gap-3">
+                    <div className={cn(
+                      "w-2 h-2 rounded-full",
+                      alert.type === 'BUY_NOW' ? "bg-green-500 animate-pulse" : "bg-amber-500"
+                    )}></div>
+                    <span className="font-bold">{alert.ticker}</span>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-xs font-bold">
+                      {alert.type === 'BUY_NOW' ? (
+                        <span className="text-green-500">BUY NOW</span>
+                      ) : (
+                        <span className="text-amber-500">NEAR MOS</span>
+                      )}
+                    </p>
+                    <p className="text-[10px] text-muted-foreground">
+                      ${alert.currentPrice.toFixed(2)} / MOS: ${alert.mosPrice.toFixed(2)}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center py-8 text-center">
+              <p className="text-sm text-muted-foreground">No active buy signals.</p>
+              <p className="text-[10px] text-muted-foreground uppercase mt-1">Patience is a Rule No. 1 virtue.</p>
+            </div>
+          )}
+        </div>
+
         <div className="p-6 bg-card border border-border rounded-2xl">
           <h3 className="text-sm font-bold mb-4 uppercase tracking-wider text-muted-foreground">Recent Activity</h3>
           <div className="space-y-4">

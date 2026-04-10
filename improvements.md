@@ -78,7 +78,21 @@
 - **UI/UX Consistency**:
     - Maintained LifeGrid aesthetic with minimalist cards, grids, and dark mode styling.
 
+## [Reporting & Analytics] - 2024-05-29
+- **Management Scorecard**:
+    - Enhanced AI analysis to include a numerical `managementScore` (1-10).
+    - Visualized management quality using a 10-segment LifeGrid-style grid in the Analysis page.
+- **PDF Export Optimization**:
+    - Added `@media print` styles to ensure high-quality, high-contrast PDF reports.
+    - Implemented `.no-print` utility class to hide navigation and interactive elements during export.
+    - Preserved grid-based visualizations (management scores, moat indicators) in printed documents using `print-color-adjust: exact`.
+- **Command Center Enhancements**:
+    - Added a "Price Alerts" engine that scans the user's watchlist for buy opportunities.
+    - Categorized alerts into 'BUY NOW' (at or below MOS) and 'NEAR MOS' (within 10% of MOS).
+    - Implemented a priority sorting algorithm to surface the most critical investment opportunities first.
+- **Rule No. 1 Logic Standardization**:
+    - Centralized buy signal and metrics calculation in `src/lib/rule-one.ts` with `isPriceAtMOS` and `calculateRuleOneMetrics` helpers.
+
 ### Next Steps:
-- Implement PDF export for business analysis reports.
-- Add "Management" scorecard based on CEO performance metrics.
-- Add "Price Alerts" for tickers in the watchlist approaching MOS.
+- Add a "Company News" section to the dashboard to track events affecting wonderful businesses.
+- Implement data persistence for qualitative notes on each watchlist item.
