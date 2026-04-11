@@ -78,7 +78,21 @@
 - **UI/UX Consistency**:
     - Maintained LifeGrid aesthetic with minimalist cards, grids, and dark mode styling.
 
+## [Advanced Analysis & Dashboard Alerts] - 2024-05-29
+- **Management Scorecard**:
+    - Enhanced AI analysis to include a numerical `managementScore` (1-10) for leadership evaluation.
+    - Implemented a minimalist 10-segment grid visualization for the scorecard in both single and comparison views.
+- **Price Alerts System**:
+    - Replaced static dashboard activity with dynamic "Price Alerts" derived from the user's watchlist.
+    - Implemented logic to categorize alerts as 'Strong Buy' (Price ≤ MOS) or 'Approaching MOS' (Price within 10% of MOS).
+    - Added custom sorting to prioritize urgent 'Strong Buy' signals.
+- **PDF Export Optimization**:
+    - Optimized business analysis reports for PDF export using `@media print` rules.
+    - Added a `.no-print` utility to hide navigation and interactive elements during printing.
+    - Ensured color preservation for grid visualizations in printed reports.
+- **Build & Reliability**:
+    - Fixed an issue in `src/lib/firebase.ts` that caused build-time failures when mock auth was enabled.
+
 ### Next Steps:
-- Implement PDF export for business analysis reports.
-- Add "Management" scorecard based on CEO performance metrics.
-- Add "Price Alerts" for tickers in the watchlist approaching MOS.
+- Implement automated portfolio rebalancing suggestions.
+- Add interactive charts for historical performance tracking.

@@ -117,3 +117,34 @@ export function analyzeWonderfulBusiness(
 ): boolean {
   return currentPrice <= mosPrice && hasMoat && hasManagement;
 }
+
+/**
+ * Calculates Rule No. 1 metrics for a stock.
+ *
+ * @param currentPrice Current stock price
+ * @param eps Current Earnings Per Share
+ * @param growthRate Estimated annual growth rate (decimal)
+ * @param historicalHighPE Optional historical high PE ratio
+ * @param targetMOS Target Margin of Safety percentage (default: 50)
+ */
+export function calculateRuleOneMetrics(
+  currentPrice: number,
+  eps: number,
+  growthRate: number,
+  historicalHighPE?: number,
+  targetMOS: number = 50
+) {
+  const futurePE = estimateFuturePE(growthRate, historicalHighPE);
+  const stickerPrice = calculateStickerPrice(eps, growthRate, futurePE);
+  const mosPrice = calculateMOSPrice(stickerPrice, targetMOS);
+  const discount = stickerPrice > 0 ? ((stickerPrice - currentPrice) / stickerPrice) * 100 : 0;
+  const isPriceAtMOS = currentPrice <= mosPrice;
+
+  return {
+    stickerPrice,
+    mosPrice,
+    discount,
+    isPriceAtMOS,
+    futurePE
+  };
+}
