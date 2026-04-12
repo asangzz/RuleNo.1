@@ -105,12 +105,32 @@ export default function AnalysisPage() {
               <p className="text-sm leading-relaxed">{singleResult.moat}</p>
             </div>
 
-            <div className="p-6 bg-card border border-border rounded-2xl">
+            <div className="p-6 bg-card border border-border rounded-2xl flex flex-col">
               <div className="flex justify-between items-start mb-4">
                 <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Management</h3>
                 <span className="text-xs px-2 py-1 bg-purple-500/10 text-purple-500 rounded-full font-bold">LEADERSHIP</span>
               </div>
-              <p className="text-sm leading-relaxed">{singleResult.management}</p>
+              <p className="text-sm leading-relaxed flex-1 mb-4">{singleResult.management}</p>
+
+              {singleResult.managementScore && (
+                <div className="pt-4 border-t border-border">
+                  <div className="flex justify-between items-end mb-2">
+                    <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Management Score</p>
+                    <p className="text-xl font-black text-purple-500">{singleResult.managementScore}<span className="text-[10px] text-muted-foreground">/10</span></p>
+                  </div>
+                  <div className="grid grid-cols-10 gap-1">
+                    {Array.from({ length: 10 }).map((_, i) => (
+                      <div
+                        key={i}
+                        className={cn(
+                          "h-2 rounded-full transition-colors",
+                          i < (singleResult.managementScore || 0) ? "bg-purple-500" : "bg-slate-800"
+                        )}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="p-6 bg-card border border-border rounded-2xl flex flex-col justify-center items-center text-center space-y-2">
@@ -129,7 +149,7 @@ export default function AnalysisPage() {
             </p>
           </div>
 
-          <div className="flex justify-center">
+          <div className="flex justify-center no-print">
             <button
               className="px-6 py-2 border border-border rounded-full text-xs font-bold hover:bg-slate-800 transition-colors"
               onClick={() => window.print()}
@@ -181,6 +201,19 @@ export default function AnalysisPage() {
                   <div>
                     <p className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest mb-1">Management</p>
                     <p className="text-xs line-clamp-3 leading-relaxed text-muted-foreground">{item.management}</p>
+                    {item.managementScore && (
+                      <div className="mt-2 grid grid-cols-10 gap-0.5">
+                        {Array.from({ length: 10 }).map((_, i) => (
+                          <div
+                            key={i}
+                            className={cn(
+                              "h-1 rounded-full",
+                              i < (item.managementScore || 0) ? "bg-purple-500" : "bg-slate-800"
+                            )}
+                          />
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
 

@@ -78,7 +78,21 @@
 - **UI/UX Consistency**:
     - Maintained LifeGrid aesthetic with minimalist cards, grids, and dark mode styling.
 
+## [UI/UX & Logic Enhancements] - 2024-05-29
+- **Price Alerts System**:
+    - Implemented `PriceAlert` interface and automated detection of 'Buy Now' (price ≤ MOS) and 'Near MOS' (price within 10% of MOS) signals.
+    - Integrated a new "Price Alerts" section in the Command Center dashboard with smart sorting to prioritize immediate opportunities.
+- **Rule No. 1 Logic Refinement**:
+    - Centralized metric calculation in `calculateRuleOneMetrics` and added `isPriceAtMOS` helper.
+    - Refactored dashboard to use centralized logic for improved consistency.
+- **Enhanced AI Business Analysis**:
+    - Added numerical `managementScore` (1-10) to AI analysis and comparison results.
+    - Visualized management scores using a minimalist 10-segment grid matching the LifeGrid aesthetic.
+- **Optimized PDF Reports**:
+    - Implemented `@media print` CSS rules to generate high-quality, clean PDF reports.
+    - Automatically hides navigation and UI controls during export and ensures data visualizations are preserved.
+
 ### Next Steps:
-- Implement PDF export for business analysis reports.
-- Add "Management" scorecard based on CEO performance metrics.
-- Add "Price Alerts" for tickers in the watchlist approaching MOS.
+- Implement automated email/push notifications for Price Alerts.
+- Add "Circle of Competence" tagging for watchlist items (Meaning).
+- Implement historical chart integration for Sticker Price vs. Market Price.
