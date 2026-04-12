@@ -5,11 +5,10 @@ import { db } from "@/lib/firebase";
 import { collection, getDocs, query, doc, getDoc } from "firebase/firestore";
 import { useAuth } from "@/context/AuthContext";
 import {
-  calculateStickerPrice,
-  calculateMOSPrice,
-  estimateFuturePE
+  calculateRuleOneMetrics
 } from "@/lib/rule-one";
 import { cn } from "@/lib/utils";
+import { PriceAlert } from "@/lib/types";
 import { getPortfolio } from "./portfolio/actions";
 
 export default function DashboardPage() {
@@ -19,6 +18,7 @@ export default function DashboardPage() {
     watchlist: 0,
     portfolioValue: 0
   });
+  const [alerts, setAlerts] = useState<PriceAlert[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchStats = useCallback(async () => {
@@ -26,6 +26,68 @@ export default function DashboardPage() {
       setLoading(false);
       return;
     }
+
+    // Use mock data if mock auth is enabled to avoid Firestore issues in sandbox
+    if (process.env.NEXT_PUBLIC_MOCK_AUTH === 'true') {
+      const mockWatchlist = [
+        { ticker: 'AAPL', currentPrice: 90, eps: 6.5, growthRate: 0.15, historicalHighPE: 30 },
+        { ticker: 'MSFT', currentPrice: 115, eps: 11.5, growthRate: 0.12, historicalHighPE: 35 },
+        { ticker: 'TSLA', currentPrice: 170, eps: 3.5, growthRate: 0.20, historicalHighPE: 50 }
+      ];
+
+      const targetMOS = 50;
+      let wonderfulCount = 0;
+      const newAlerts: PriceAlert[] = [];
+
+      mockWatchlist.forEach(data => {
+        const metrics = calculateRuleOneMetrics(
+          data.ticker,
+          data.currentPrice,
+          data.eps,
+          data.growthRate,
+          data.historicalHighPE,
+          targetMOS
+        );
+
+        if (metrics.isWonderful) {
+          wonderfulCount++;
+          newAlerts.push({
+            ticker: data.ticker,
+            currentPrice: data.currentPrice,
+            mosPrice: metrics.mosPrice,
+            type: 'BUY_NOW',
+            discount: metrics.discount
+          });
+        } else if (data.currentPrice <= metrics.mosPrice * 1.1) {
+          newAlerts.push({
+            ticker: data.ticker,
+            currentPrice: data.currentPrice,
+            mosPrice: metrics.mosPrice,
+            type: 'NEAR_MOS',
+            discount: metrics.discount
+          });
+        }
+      });
+
+      // Sort alerts: BUY_NOW first, then by discount
+      newAlerts.sort((a, b) => {
+        if (a.type === b.type) return b.discount - a.discount;
+        return a.type === 'BUY_NOW' ? -1 : 1;
+      });
+
+      setAlerts(newAlerts);
+
+      const portfolioData = await getPortfolio();
+
+      setStats({
+        wonderful: wonderfulCount,
+        watchlist: mockWatchlist.length,
+        portfolioValue: portfolioData.totalValue
+      });
+      setLoading(false);
+      return;
+    }
+
     try {
       // Fetch user settings
       const settingsRef = doc(db, "users", user.uid, "settings", "profile");
@@ -37,15 +99,46 @@ export default function DashboardPage() {
       const watchlistCount = querySnapshot.docs.length;
 
       let wonderfulCount = 0;
+      const newAlerts: PriceAlert[] = [];
+
       querySnapshot.docs.forEach(doc => {
         const data = doc.data();
-        const futurePE = estimateFuturePE(data.growthRate, data.historicalHighPE);
-        const stickerPrice = calculateStickerPrice(data.eps, data.growthRate, futurePE);
-        const mosPrice = calculateMOSPrice(stickerPrice, targetMOS);
-        if (data.currentPrice <= mosPrice) {
+        const metrics = calculateRuleOneMetrics(
+          data.ticker,
+          data.currentPrice,
+          data.eps,
+          data.growthRate,
+          data.historicalHighPE,
+          targetMOS
+        );
+
+        if (metrics.isWonderful) {
           wonderfulCount++;
+          newAlerts.push({
+            ticker: data.ticker,
+            currentPrice: data.currentPrice,
+            mosPrice: metrics.mosPrice,
+            type: 'BUY_NOW',
+            discount: metrics.discount
+          });
+        } else if (data.currentPrice <= metrics.mosPrice * 1.1) {
+          newAlerts.push({
+            ticker: data.ticker,
+            currentPrice: data.currentPrice,
+            mosPrice: metrics.mosPrice,
+            type: 'NEAR_MOS',
+            discount: metrics.discount
+          });
         }
       });
+
+      // Sort alerts: BUY_NOW first, then by discount
+      newAlerts.sort((a, b) => {
+        if (a.type === b.type) return b.discount - a.discount;
+        return a.type === 'BUY_NOW' ? -1 : 1;
+      });
+
+      setAlerts(newAlerts);
 
       // Fetch portfolio value
       const portfolioData = await getPortfolio();
@@ -75,6 +168,42 @@ export default function DashboardPage() {
         <h2 className="text-3xl font-bold tracking-tight text-foreground">Command Center</h2>
         <p className="text-muted-foreground">Welcome back. Your investment journey is on track.</p>
       </header>
+
+      {/* Price Alerts Section */}
+      {alerts.length > 0 && (
+        <section className="space-y-4">
+          <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Price Alerts</h3>
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {alerts.slice(0, 4).map((alert) => (
+              <div key={alert.ticker} className={cn(
+                "p-4 rounded-xl border flex flex-col justify-between space-y-2 transition-all hover:scale-[1.02]",
+                alert.type === 'BUY_NOW'
+                  ? "bg-green-500/10 border-green-500/50"
+                  : "bg-amber-500/10 border-amber-500/50"
+              )}>
+                <div className="flex justify-between items-start">
+                  <span className="font-black text-xl">{alert.ticker}</span>
+                  <span className={cn(
+                    "text-[10px] font-bold px-2 py-0.5 rounded-full uppercase",
+                    alert.type === 'BUY_NOW' ? "bg-green-500 text-green-950" : "bg-amber-500 text-amber-950"
+                  )}>
+                    {alert.type === 'BUY_NOW' ? 'Buy Now' : 'Near MOS'}
+                  </span>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Current: <span className="text-foreground font-bold">${alert.currentPrice}</span></p>
+                  <p className="text-xs text-muted-foreground">Target MOS: <span className="text-foreground font-bold">${alert.mosPrice.toFixed(2)}</span></p>
+                </div>
+                <div className="pt-2 border-t border-white/5">
+                  <p className="text-[10px] font-bold uppercase tracking-wider opacity-70">
+                    {alert.discount > 0 ? `${alert.discount.toFixed(1)}% Discount` : 'Above Sticker'}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <div className="p-6 bg-card border border-border rounded-2xl shadow-sm">

@@ -62,6 +62,39 @@ export function estimateFuturePE(growthRate: number, historicalHighPE?: number):
   return growthBasedPE;
 }
 
+/**
+ * Aggregates Rule No. 1 metrics for a ticker.
+ */
+export function calculateRuleOneMetrics(
+  ticker: string,
+  currentPrice: number,
+  eps: number,
+  growthRate: number,
+  historicalHighPE: number,
+  targetMOS: number = 50
+) {
+  const futurePE = estimateFuturePE(growthRate, historicalHighPE);
+  const stickerPrice = calculateStickerPrice(eps, growthRate, futurePE);
+  const mosPrice = calculateMOSPrice(stickerPrice, targetMOS);
+  const discount = stickerPrice > 0 ? ((stickerPrice - currentPrice) / stickerPrice) * 100 : 0;
+
+  return {
+    ticker,
+    currentPrice,
+    stickerPrice,
+    mosPrice,
+    discount,
+    isWonderful: currentPrice <= mosPrice
+  };
+}
+
+/**
+ * Checks if a price is at or below the Margin of Safety (MOS) price.
+ */
+export function isPriceAtMOS(currentPrice: number, mosPrice: number): boolean {
+  return currentPrice <= mosPrice;
+}
+
 export const PAYBACK_TIME_LIMIT = 20;
 
 export interface PaybackTimeResult {

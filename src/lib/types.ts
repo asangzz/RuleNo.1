@@ -39,9 +39,18 @@ export interface AnalysisResult {
   meaning: string;
   moat: string;
   management: string;
+  managementScore?: number; // 1-10
   isWonderful: boolean;
   riskScore: number;
   summary: string;
+}
+
+export interface PriceAlert {
+  ticker: string;
+  currentPrice: number;
+  mosPrice: number;
+  type: 'BUY_NOW' | 'NEAR_MOS';
+  discount: number;
 }
 
 export interface ComparisonResult {
