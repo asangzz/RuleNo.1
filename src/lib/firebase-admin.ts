@@ -15,8 +15,16 @@ if (!admin.apps.length) {
       }),
       databaseURL: `https://${projectId}.firebaseio.com`,
     });
+  } else if (process.env.NEXT_PUBLIC_MOCK_AUTH === 'true') {
+    // Initialize with dummy values for build-time/mock environments
+    admin.initializeApp({
+      projectId: 'mock-project'
+    });
   }
 }
 
-export const adminDb = admin.firestore();
-export const adminAuth = admin.auth();
+const db = admin.apps.length ? admin.firestore() : null as any;
+const auth = admin.apps.length ? admin.auth() : null as any;
+
+export const adminDb = db;
+export const adminAuth = auth;
