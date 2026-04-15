@@ -12,6 +12,13 @@ import {
 import { cn } from "@/lib/utils";
 import { getPortfolio } from "./portfolio/actions";
 
+interface PriceAlert {
+  ticker: string;
+  type: 'BUY_NOW' | 'NEAR_MOS';
+  currentPrice: number;
+  mosPrice: number;
+}
+
 export default function DashboardPage() {
   const { user } = useAuth();
   const [stats, setStats] = useState({
@@ -19,42 +26,80 @@ export default function DashboardPage() {
     watchlist: 0,
     portfolioValue: 0
   });
+  const [alerts, setAlerts] = useState<PriceAlert[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchStats = useCallback(async () => {
-    if (!user) {
+    if (!user && process.env.NEXT_PUBLIC_MOCK_AUTH !== 'true') {
       setLoading(false);
       return;
     }
     try {
-      // Fetch user settings
-      const settingsRef = doc(db, "users", user.uid, "settings", "profile");
-      const settingsSnap = await getDoc(settingsRef);
-      const targetMOS = settingsSnap.exists() ? settingsSnap.data().targetMOS : 50;
+      let watchlistDocs: { data: () => any }[] = [];
+      let targetMOS = 50;
 
-      const q = query(collection(db, "users", user.uid, "watchlist"));
-      const querySnapshot = await getDocs(q);
-      const watchlistCount = querySnapshot.docs.length;
+      if (process.env.NEXT_PUBLIC_MOCK_AUTH === 'true') {
+        // Mock data for development/verification
+        watchlistDocs = [
+          { data: () => ({ ticker: 'AAPL', currentPrice: 50, eps: 6.5, growthRate: 0.12, historicalHighPE: 30 }) },
+          { data: () => ({ ticker: 'MSFT', currentPrice: 160, eps: 10, growthRate: 0.15, historicalHighPE: 35 }) },
+          { data: () => ({ ticker: 'TSLA', currentPrice: 160, eps: 4, growthRate: 0.20, historicalHighPE: 50 }) }
+        ];
+      } else if (user) {
+        // Fetch user settings
+        const settingsRef = doc(db, "users", user.uid, "settings", "profile");
+        const settingsSnap = await getDoc(settingsRef);
+        targetMOS = settingsSnap.exists() ? settingsSnap.data().targetMOS : 50;
 
+        const q = query(collection(db, "users", user.uid, "watchlist"));
+        const querySnapshot = await getDocs(q);
+        watchlistDocs = querySnapshot.docs;
+      }
+
+      const watchlistCount = watchlistDocs.length;
+      const priceAlerts: PriceAlert[] = [];
       let wonderfulCount = 0;
-      querySnapshot.docs.forEach(doc => {
-        const data = doc.data();
+
+      watchlistDocs.forEach(d => {
+        const data = d.data();
         const futurePE = estimateFuturePE(data.growthRate, data.historicalHighPE);
         const stickerPrice = calculateStickerPrice(data.eps, data.growthRate, futurePE);
         const mosPrice = calculateMOSPrice(stickerPrice, targetMOS);
+
         if (data.currentPrice <= mosPrice) {
           wonderfulCount++;
+          priceAlerts.push({
+            ticker: data.ticker,
+            type: 'BUY_NOW',
+            currentPrice: data.currentPrice,
+            mosPrice: mosPrice
+          });
+        } else if (data.currentPrice <= mosPrice * 1.1) {
+          priceAlerts.push({
+            ticker: data.ticker,
+            type: 'NEAR_MOS',
+            currentPrice: data.currentPrice,
+            mosPrice: mosPrice
+          });
         }
       });
 
       // Fetch portfolio value
-      const portfolioData = await getPortfolio();
+      let portfolioData;
+      try {
+        portfolioData = await getPortfolio();
+      } catch (e) {
+        console.error("Failed to fetch portfolio:", e);
+        portfolioData = { totalValue: 0 };
+      }
 
       setStats({
         wonderful: wonderfulCount,
         watchlist: watchlistCount,
         portfolioValue: portfolioData.totalValue
       });
+
+      setAlerts(priceAlerts.sort((a, b) => (a.type === b.type ? 0 : a.type === 'BUY_NOW' ? -1 : 1)));
     } catch (error) {
       console.error("Error fetching stats:", error);
     } finally {
@@ -95,6 +140,38 @@ export default function DashboardPage() {
           </p>
         </div>
       </div>
+
+      {alerts.length > 0 && (
+        <div className="space-y-4">
+          <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Price Alerts</h3>
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {alerts.map((alert) => (
+              <div key={alert.ticker} className={cn(
+                "p-4 border rounded-xl flex flex-col gap-1 transition-all hover:scale-[1.02]",
+                alert.type === 'BUY_NOW' ? "bg-green-500/10 border-green-500/20" : "bg-accent/10 border-accent/20"
+              )}>
+                <div className="flex justify-between items-center">
+                  <span className="font-black text-lg">{alert.ticker}</span>
+                  <span className={cn(
+                    "text-[10px] px-2 py-0.5 rounded-full font-bold",
+                    alert.type === 'BUY_NOW' ? "bg-green-500 text-green-950" : "bg-accent text-accent-foreground"
+                  )}>
+                    {alert.type === 'BUY_NOW' ? 'BUY NOW' : 'NEAR MOS'}
+                  </span>
+                </div>
+                <div className="flex justify-between items-baseline mt-2">
+                  <span className="text-xs text-muted-foreground">Price</span>
+                  <span className="font-bold">${alert.currentPrice.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between items-baseline">
+                  <span className="text-xs text-muted-foreground">MOS</span>
+                  <span className="text-xs font-medium">${alert.mosPrice.toFixed(2)}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="p-8 bg-card border border-border rounded-2xl">
         <div className="flex items-center justify-between mb-8">
