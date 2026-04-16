@@ -78,7 +78,24 @@
 - **UI/UX Consistency**:
     - Maintained LifeGrid aesthetic with minimalist cards, grids, and dark mode styling.
 
+## [Analysis & Dashboard Enhancements] - 2024-05-29
+- **Management Scorecard**:
+    - Added a numerical `managementScore` (1-10) to AI business analysis.
+    - Implemented a minimalist 10-segment grid visualization for the scorecard in the Analysis page, matching the LifeGrid aesthetic.
+    - Updated AI prompts to explicitly request and return the numerical score.
+- **PDF Export Optimization**:
+    - Enhanced the "Download Report PDF" feature with print-specific CSS.
+    - Implemented a `.no-print` utility to hide navigation and input forms during export.
+    - Configured `print-color-adjust: exact` to preserve scorecard grid colors in printed reports.
+- **Dashboard Price Alerts**:
+    - Developed a "Price Alerts" section on the main dashboard.
+    - Implemented logic to scan the user's watchlist for `BUY_NOW` (Price ≤ MOS) and `NEAR_MOS` (within 10% of MOS) signals.
+    - Added stable sorting to prioritize "Buy Now" opportunities.
+- **Build & Mock Auth Reliability**:
+    - Hardened Firebase initialization for mock environments, ensuring successful production builds even without environment variables.
+    - Optimized `AuthContext` and server actions for consistent behavior during automated verification.
+
 ### Next Steps:
-- Implement PDF export for business analysis reports.
-- Add "Management" scorecard based on CEO performance metrics.
-- Add "Price Alerts" for tickers in the watchlist approaching MOS.
+- Implement "Payback Time" heatmap for long-term earnings visualization.
+- Add automated email notifications for Price Alerts.
+- Enhance AI analysis with sector-specific benchmarks.
