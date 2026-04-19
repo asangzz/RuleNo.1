@@ -11,6 +11,7 @@ import {
 } from "@/lib/rule-one";
 import { cn } from "@/lib/utils";
 import { getPortfolio } from "./portfolio/actions";
+import { PriceAlert } from "@/lib/types";
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -19,6 +20,7 @@ export default function DashboardPage() {
     watchlist: 0,
     portfolioValue: 0
   });
+  const [priceAlerts, setPriceAlerts] = useState<PriceAlert[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchStats = useCallback(async () => {
@@ -37,15 +39,40 @@ export default function DashboardPage() {
       const watchlistCount = querySnapshot.docs.length;
 
       let wonderfulCount = 0;
+      const alerts: PriceAlert[] = [];
+
       querySnapshot.docs.forEach(doc => {
         const data = doc.data();
         const futurePE = estimateFuturePE(data.growthRate, data.historicalHighPE);
         const stickerPrice = calculateStickerPrice(data.eps, data.growthRate, futurePE);
         const mosPrice = calculateMOSPrice(stickerPrice, targetMOS);
+
         if (data.currentPrice <= mosPrice) {
           wonderfulCount++;
+          alerts.push({
+            ticker: data.ticker,
+            currentPrice: data.currentPrice,
+            mosPrice: mosPrice,
+            status: 'BUY_NOW'
+          });
+        } else if (data.currentPrice <= mosPrice * 1.1) {
+          alerts.push({
+            ticker: data.ticker,
+            currentPrice: data.currentPrice,
+            mosPrice: mosPrice,
+            status: 'NEAR_MOS'
+          });
         }
       });
+
+      // Sort alerts: BUY_NOW first
+      alerts.sort((a, b) => {
+        if (a.status === 'BUY_NOW' && b.status !== 'BUY_NOW') return -1;
+        if (a.status !== 'BUY_NOW' && b.status === 'BUY_NOW') return 1;
+        return 0;
+      });
+
+      setPriceAlerts(alerts);
 
       // Fetch portfolio value
       const portfolioData = await getPortfolio();
@@ -70,7 +97,7 @@ export default function DashboardPage() {
   const heatmapData = Array.from({ length: 52 }, () => Math.random());
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 pb-12">
       <header>
         <h2 className="text-3xl font-bold tracking-tight text-foreground">Command Center</h2>
         <p className="text-muted-foreground">Welcome back. Your investment journey is on track.</p>
@@ -131,6 +158,35 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
+        <div className="p-6 bg-card border border-border rounded-2xl">
+          <h3 className="text-sm font-bold mb-4 uppercase tracking-wider text-muted-foreground">Price Alerts</h3>
+          {priceAlerts.length > 0 ? (
+            <div className="space-y-3">
+              {priceAlerts.map((alert) => (
+                <div key={alert.ticker} className="flex items-center justify-between p-3 bg-background border border-border rounded-xl">
+                  <div>
+                    <p className="font-black">{alert.ticker}</p>
+                    <p className="text-[10px] text-muted-foreground uppercase">Price: ${alert.currentPrice.toFixed(2)} / MOS: ${alert.mosPrice.toFixed(2)}</p>
+                  </div>
+                  <div className={cn(
+                    "text-[10px] px-2 py-1 rounded-full font-bold uppercase tracking-wider",
+                    alert.status === 'BUY_NOW' ? "bg-green-500 text-green-950" : "bg-accent/20 text-accent border border-accent/30"
+                  )}>
+                    {alert.status === 'BUY_NOW' ? 'Buy Now' : 'Near MOS'}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center py-8 text-center space-y-2 opacity-50">
+              <div className="w-10 h-10 border border-dashed border-border rounded-full flex items-center justify-center">
+                <span className="text-xs">✓</span>
+              </div>
+              <p className="text-xs font-medium uppercase tracking-widest">No Active Alerts</p>
+            </div>
+          )}
+        </div>
+
         <div className="p-6 bg-card border border-border rounded-2xl">
           <h3 className="text-sm font-bold mb-4 uppercase tracking-wider text-muted-foreground">Recent Activity</h3>
           <div className="space-y-4">
