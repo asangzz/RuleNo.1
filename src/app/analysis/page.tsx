@@ -113,12 +113,30 @@ export default function AnalysisPage() {
               <p className="text-sm leading-relaxed">{singleResult.management}</p>
             </div>
 
-            <div className="p-6 bg-card border border-border rounded-2xl flex flex-col justify-center items-center text-center space-y-2">
-              <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Wonderful Business Score</h3>
-              <div className="text-5xl font-black text-accent">
-                {singleResult.isWonderful ? "YES" : "NO"}
+            <div className="p-6 bg-card border border-border rounded-2xl flex flex-col justify-center space-y-4">
+              <div className="text-center">
+                <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">Management Scorecard</h3>
+                <div className="flex gap-1 justify-center mb-2">
+                  {Array.from({ length: 10 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className={cn(
+                        "h-1.5 w-6 rounded-sm transition-colors",
+                        i < singleResult.managementScore ? "bg-purple-500" : "bg-slate-800"
+                      )}
+                    />
+                  ))}
+                </div>
+                <p className="text-2xl font-black text-purple-500">{singleResult.managementScore}/10</p>
               </div>
-              <p className="text-xs text-muted-foreground">Risk Level: {singleResult.riskScore}/10</p>
+
+              <div className="border-t border-border pt-4 text-center">
+                <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-1">Wonderful Business</h3>
+                <div className="text-3xl font-black text-accent">
+                  {singleResult.isWonderful ? "YES" : "NO"}
+                </div>
+                <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-tighter">Risk Level: {singleResult.riskScore}/10</p>
+              </div>
             </div>
           </div>
 
@@ -180,12 +198,23 @@ export default function AnalysisPage() {
                   </div>
                   <div>
                     <p className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest mb-1">Management</p>
-                    <p className="text-xs line-clamp-3 leading-relaxed text-muted-foreground">{item.management}</p>
+                    <div className="flex gap-0.5 mb-2">
+                      {Array.from({ length: 10 }).map((_, i) => (
+                        <div
+                          key={i}
+                          className={cn(
+                            "h-1 flex-1 rounded-full",
+                            i < item.managementScore ? "bg-purple-500" : "bg-slate-800"
+                          )}
+                        />
+                      ))}
+                    </div>
+                    <p className="text-xs line-clamp-2 leading-relaxed text-muted-foreground">{item.management}</p>
                   </div>
                 </div>
 
                 <div className="mt-auto pt-4 border-t border-border flex justify-between items-center">
-                  <p className="text-[10px] text-muted-foreground font-bold uppercase">Risk Score: {item.riskScore}/10</p>
+                  <p className="text-[10px] text-muted-foreground font-bold uppercase">Risk: {item.riskScore} | Mgmt: {item.managementScore}</p>
                   <button
                     onClick={() => {
                       setSingleResult(item);

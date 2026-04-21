@@ -41,6 +41,7 @@ export interface AnalysisResult {
   management: string;
   isWonderful: boolean;
   riskScore: number;
+  managementScore: number; // 1-10
   summary: string;
 }
 
@@ -48,6 +49,7 @@ export interface ComparisonResult {
   comparisons: AnalysisResult[];
   winnerTicker: string;
   winnerReasoning: string;
+  managementScore?: number; // Optional for comparison level if needed
 }
 
 export type TransactionType = 'BUY' | 'SELL';
