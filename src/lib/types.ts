@@ -41,7 +41,15 @@ export interface AnalysisResult {
   management: string;
   isWonderful: boolean;
   riskScore: number;
+  managementScore: number;
   summary: string;
+}
+
+export interface PriceAlert {
+  ticker: string;
+  currentPrice: number;
+  mosPrice: number;
+  type: 'BUY_NOW' | 'NEAR_MOS';
 }
 
 export interface ComparisonResult {
