@@ -11,6 +11,7 @@ import {
 } from "@/lib/rule-one";
 import { cn } from "@/lib/utils";
 import { getPortfolio } from "./portfolio/actions";
+import { PriceAlert } from "@/lib/types";
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -19,6 +20,7 @@ export default function DashboardPage() {
     watchlist: 0,
     portfolioValue: 0
   });
+  const [alerts, setAlerts] = useState<PriceAlert[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchStats = useCallback(async () => {
@@ -27,34 +29,76 @@ export default function DashboardPage() {
       return;
     }
     try {
-      // Fetch user settings
-      const settingsRef = doc(db, "users", user.uid, "settings", "profile");
-      const settingsSnap = await getDoc(settingsRef);
-      const targetMOS = settingsSnap.exists() ? settingsSnap.data().targetMOS : 50;
+      const isMockAuth = process.env.NEXT_PUBLIC_MOCK_AUTH === 'true';
+      let targetMOS = 50;
+      let watchlistDocs: any[] = [];
+      let portfolioValue = 0;
 
-      const q = query(collection(db, "users", user.uid, "watchlist"));
-      const querySnapshot = await getDocs(q);
-      const watchlistCount = querySnapshot.docs.length;
+      if (isMockAuth) {
+        // Provide mock data for dashboard stats in sandbox environment
+        targetMOS = 50;
+        watchlistDocs = [
+          { data: () => ({ ticker: 'AAPL', currentPrice: 150, eps: 6.5, growthRate: 0.12, historicalHighPE: 30 }) },
+          { data: () => ({ ticker: 'MSFT', currentPrice: 300, eps: 10, growthRate: 0.15, historicalHighPE: 35 }) },
+          { data: () => ({ ticker: 'GOOGL', currentPrice: 140, eps: 5.8, growthRate: 0.14, historicalHighPE: 28 }) },
+          { data: () => ({ ticker: 'WNDR', currentPrice: 50, eps: 5, growthRate: 0.20, historicalHighPE: 40 }) }
+        ];
+        portfolioValue = 12500.75;
+      } else {
+        // Fetch real data from Firestore
+        const settingsRef = doc(db, "users", user.uid, "settings", "profile");
+        const settingsSnap = await getDoc(settingsRef);
+        targetMOS = settingsSnap.exists() ? settingsSnap.data().targetMOS : 50;
 
+        const q = query(collection(db, "users", user.uid, "watchlist"));
+        const querySnapshot = await getDocs(q);
+        watchlistDocs = querySnapshot.docs;
+
+        const portfolioData = await getPortfolio();
+        portfolioValue = portfolioData.totalValue;
+      }
+
+      const watchlistCount = watchlistDocs.length;
       let wonderfulCount = 0;
-      querySnapshot.docs.forEach(doc => {
+      const priceAlerts: PriceAlert[] = [];
+
+      watchlistDocs.forEach(doc => {
         const data = doc.data();
         const futurePE = estimateFuturePE(data.growthRate, data.historicalHighPE);
         const stickerPrice = calculateStickerPrice(data.eps, data.growthRate, futurePE);
         const mosPrice = calculateMOSPrice(stickerPrice, targetMOS);
+
         if (data.currentPrice <= mosPrice) {
           wonderfulCount++;
+          priceAlerts.push({
+            ticker: data.ticker,
+            currentPrice: data.currentPrice,
+            mosPrice: mosPrice,
+            type: 'BUY_NOW'
+          });
+        } else if (data.currentPrice <= mosPrice * 1.1) {
+          priceAlerts.push({
+            ticker: data.ticker,
+            currentPrice: data.currentPrice,
+            mosPrice: mosPrice,
+            type: 'NEAR_MOS'
+          });
         }
       });
 
-      // Fetch portfolio value
-      const portfolioData = await getPortfolio();
+      // Sort alerts: BUY_NOW first
+      priceAlerts.sort((a, b) => {
+        if (a.type === 'BUY_NOW' && b.type !== 'BUY_NOW') return -1;
+        if (a.type !== 'BUY_NOW' && b.type === 'BUY_NOW') return 1;
+        return 0;
+      });
 
       setStats({
         wonderful: wonderfulCount,
         watchlist: watchlistCount,
-        portfolioValue: portfolioData.totalValue
+        portfolioValue: portfolioValue
       });
+      setAlerts(priceAlerts);
     } catch (error) {
       console.error("Error fetching stats:", error);
     } finally {
@@ -132,23 +176,32 @@ export default function DashboardPage() {
 
       <div className="grid gap-6 md:grid-cols-2">
         <div className="p-6 bg-card border border-border rounded-2xl">
-          <h3 className="text-sm font-bold mb-4 uppercase tracking-wider text-muted-foreground">Recent Activity</h3>
+          <h3 className="text-sm font-bold mb-4 uppercase tracking-wider text-muted-foreground">Price Alerts</h3>
           <div className="space-y-4">
-            <div className="flex items-center gap-4">
-              <div className="w-2 h-2 rounded-full bg-accent"></div>
-              <p className="text-sm">Added <span className="font-bold">AAPL</span> to Watchlist</p>
-              <span className="ml-auto text-xs text-muted-foreground">2d ago</span>
-            </div>
-            <div className="flex items-center gap-4">
-              <div className="w-2 h-2 rounded-full bg-green-500"></div>
-              <p className="text-sm"><span className="font-bold">MSFT</span> hit MOS Price</p>
-              <span className="ml-auto text-xs text-muted-foreground">5d ago</span>
-            </div>
-            <div className="flex items-center gap-4">
-              <div className="w-2 h-2 rounded-full bg-slate-700"></div>
-              <p className="text-sm">Started analysis for <span className="font-bold">TSLA</span></p>
-              <span className="ml-auto text-xs text-muted-foreground">1w ago</span>
-            </div>
+            {loading ? (
+              <p className="text-sm text-muted-foreground">Loading alerts...</p>
+            ) : alerts.length > 0 ? (
+              alerts.map((alert) => (
+                <div key={alert.ticker} className="flex items-center gap-4 p-3 rounded-xl bg-slate-900/50 border border-border/50">
+                  <div className={cn(
+                    "w-2 h-2 rounded-full",
+                    alert.type === 'BUY_NOW' ? "bg-green-500" : "bg-yellow-500"
+                  )}></div>
+                  <div className="flex-1">
+                    <p className="text-sm font-bold">{alert.ticker}</p>
+                    <p className="text-[10px] text-muted-foreground uppercase tracking-wider">
+                      {alert.type === 'BUY_NOW' ? "Strong Buy Opportunity" : "Approaching MOS"}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-sm font-bold">${alert.currentPrice.toFixed(2)}</p>
+                    <p className="text-[10px] text-muted-foreground">MOS: ${alert.mosPrice.toFixed(2)}</p>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <p className="text-sm text-muted-foreground italic">No active price alerts. Market is currently disciplined.</p>
+            )}
           </div>
         </div>
 
