@@ -78,7 +78,21 @@
 - **UI/UX Consistency**:
     - Maintained LifeGrid aesthetic with minimalist cards, grids, and dark mode styling.
 
+## [Management Scorecard & Dashboard Alerts] - 2024-05-29
+- **Management Scorecard**:
+    - Integrated `managementScore` (1-10) into AI Business Analysis and Comparison tools.
+    - Implemented a 10-segment grid visualization for leadership quality, matching the LifeGrid aesthetic.
+- **Dashboard Price Alerts**:
+    - Developed a new "Price Alerts" section on the Dashboard to track watchlist items.
+    - Implemented logic to prioritize 'BUY NOW' (at or below MOS) and 'NEAR MOS' (within 10% of MOS) signals.
+- **Enhanced PDF Reporting**:
+    - Optimized print styles in `src/app/globals.css` using `@media print` and `.no-print` utility classes.
+    - Ensured grid visualizations (Management Scorecard, heatmaps) retain their brand colors in PDF exports via `print-color-adjust: exact`.
+- **Refactoring & Reliability**:
+    - Centralized Rule No. 1 calculation logic in `src/lib/rule-one.ts` with `calculateRuleOneMetrics`.
+    - Improved Firebase initialization to support mock authentication environments.
+
 ### Next Steps:
-- Implement PDF export for business analysis reports.
-- Add "Management" scorecard based on CEO performance metrics.
-- Add "Price Alerts" for tickers in the watchlist approaching MOS.
+- Implement interactive "Moat" discovery tool for qualitative analysis.
+- Add "Payback Time" calculator to the expanded watchlist view.
+- Integrate push notifications for price alerts.
