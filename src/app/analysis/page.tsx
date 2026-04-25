@@ -55,7 +55,7 @@ export default function AnalysisPage() {
         <p className="text-muted-foreground">Rule No. 1 deep-dives and comparisons powered by Gemini 1.5 Pro.</p>
       </header>
 
-      <form onSubmit={handleAnalyze} className="max-w-2xl mx-auto flex gap-2">
+      <form onSubmit={handleAnalyze} className="max-w-2xl mx-auto flex gap-2 no-print">
         <input
           type="text"
           value={tickerInput}
@@ -110,7 +110,24 @@ export default function AnalysisPage() {
                 <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Management</h3>
                 <span className="text-xs px-2 py-1 bg-purple-500/10 text-purple-500 rounded-full font-bold">LEADERSHIP</span>
               </div>
-              <p className="text-sm leading-relaxed">{singleResult.management}</p>
+              <p className="text-sm leading-relaxed mb-4">{singleResult.management}</p>
+              <div className="space-y-1">
+                <div className="flex justify-between text-[10px] font-bold uppercase tracking-tighter text-muted-foreground">
+                  <span>Leadership Score</span>
+                  <span>{singleResult.managementScore}/10</span>
+                </div>
+                <div className="flex gap-1">
+                  {Array.from({ length: 10 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className={cn(
+                        "h-1 flex-1 rounded-sm transition-colors",
+                        i < singleResult.managementScore ? "bg-purple-500" : "bg-slate-800"
+                      )}
+                    />
+                  ))}
+                </div>
+              </div>
             </div>
 
             <div className="p-6 bg-card border border-border rounded-2xl flex flex-col justify-center items-center text-center space-y-2">
@@ -129,7 +146,7 @@ export default function AnalysisPage() {
             </p>
           </div>
 
-          <div className="flex justify-center">
+          <div className="flex justify-center no-print">
             <button
               className="px-6 py-2 border border-border rounded-full text-xs font-bold hover:bg-slate-800 transition-colors"
               onClick={() => window.print()}
@@ -179,7 +196,21 @@ export default function AnalysisPage() {
                     <p className="text-xs line-clamp-3 leading-relaxed text-muted-foreground">{item.moat}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest mb-1">Management</p>
+                    <div className="flex justify-between items-end mb-1">
+                      <p className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Management</p>
+                      <span className="text-[10px] font-bold text-purple-500">{item.managementScore}/10</span>
+                    </div>
+                    <div className="flex gap-0.5 mb-2">
+                      {Array.from({ length: 10 }).map((_, i) => (
+                        <div
+                          key={i}
+                          className={cn(
+                            "h-1 flex-1 rounded-sm",
+                            i < item.managementScore ? "bg-purple-500" : "bg-slate-800"
+                          )}
+                        />
+                      ))}
+                    </div>
                     <p className="text-xs line-clamp-3 leading-relaxed text-muted-foreground">{item.management}</p>
                   </div>
                 </div>

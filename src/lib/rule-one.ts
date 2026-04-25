@@ -117,3 +117,38 @@ export function analyzeWonderfulBusiness(
 ): boolean {
   return currentPrice <= mosPrice && hasMoat && hasManagement;
 }
+
+/**
+ * Centralized function to calculate Rule No. 1 metrics.
+ */
+export function calculateRuleOneMetrics(
+  ticker: string,
+  currentPrice: number,
+  eps: number,
+  growthRate: number,
+  historicalHighPE: number,
+  targetMOS: number = 50
+) {
+  const futurePE = estimateFuturePE(growthRate, historicalHighPE);
+  const stickerPrice = calculateStickerPrice(eps, growthRate, futurePE);
+  const mosPrice = calculateMOSPrice(stickerPrice, targetMOS);
+  const isWonderful = currentPrice <= mosPrice;
+  const discount = stickerPrice > 0 ? ((stickerPrice - currentPrice) / stickerPrice) * 100 : 0;
+
+  return {
+    ticker,
+    currentPrice,
+    stickerPrice,
+    mosPrice,
+    isWonderful,
+    discount,
+    futurePE
+  };
+}
+
+/**
+ * Standardized check to see if the price is at or below MOS.
+ */
+export function isPriceAtMOS(currentPrice: number, mosPrice: number): boolean {
+  return currentPrice <= mosPrice;
+}

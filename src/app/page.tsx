@@ -5,12 +5,17 @@ import { db } from "@/lib/firebase";
 import { collection, getDocs, query, doc, getDoc } from "firebase/firestore";
 import { useAuth } from "@/context/AuthContext";
 import {
-  calculateStickerPrice,
-  calculateMOSPrice,
-  estimateFuturePE
+  calculateRuleOneMetrics
 } from "@/lib/rule-one";
 import { cn } from "@/lib/utils";
 import { getPortfolio } from "./portfolio/actions";
+
+interface PriceAlert {
+  ticker: string;
+  type: 'BUY_NOW' | 'NEAR_MOS';
+  price: number;
+  mosPrice: number;
+}
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -19,10 +24,11 @@ export default function DashboardPage() {
     watchlist: 0,
     portfolioValue: 0
   });
+  const [priceAlerts, setPriceAlerts] = useState<PriceAlert[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchStats = useCallback(async () => {
-    if (!user) {
+    if (!user && process.env.NEXT_PUBLIC_MOCK_AUTH !== 'true') {
       setLoading(false);
       return;
     }
@@ -37,15 +43,44 @@ export default function DashboardPage() {
       const watchlistCount = querySnapshot.docs.length;
 
       let wonderfulCount = 0;
+      const alerts: PriceAlert[] = [];
+
       querySnapshot.docs.forEach(doc => {
         const data = doc.data();
-        const futurePE = estimateFuturePE(data.growthRate, data.historicalHighPE);
-        const stickerPrice = calculateStickerPrice(data.eps, data.growthRate, futurePE);
-        const mosPrice = calculateMOSPrice(stickerPrice, targetMOS);
-        if (data.currentPrice <= mosPrice) {
+        const metrics = calculateRuleOneMetrics(
+          data.ticker,
+          data.currentPrice,
+          data.eps,
+          data.growthRate,
+          data.historicalHighPE,
+          targetMOS
+        );
+
+        if (metrics.isWonderful) {
           wonderfulCount++;
+          alerts.push({
+            ticker: metrics.ticker,
+            type: 'BUY_NOW',
+            price: metrics.currentPrice,
+            mosPrice: metrics.mosPrice
+          });
+        } else if (metrics.currentPrice <= metrics.mosPrice * 1.1) {
+          alerts.push({
+            ticker: metrics.ticker,
+            type: 'NEAR_MOS',
+            price: metrics.currentPrice,
+            mosPrice: metrics.mosPrice
+          });
         }
       });
+
+      // Sort alerts: BUY_NOW first
+      alerts.sort((a, b) => {
+        if (a.type === 'BUY_NOW' && b.type !== 'BUY_NOW') return -1;
+        if (a.type !== 'BUY_NOW' && b.type === 'BUY_NOW') return 1;
+        return 0;
+      });
+      setPriceAlerts(alerts);
 
       // Fetch portfolio value
       const portfolioData = await getPortfolio();
@@ -130,7 +165,33 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="p-6 bg-card border border-border rounded-2xl">
+          <h3 className="text-sm font-bold mb-4 uppercase tracking-wider text-muted-foreground">Price Alerts</h3>
+          <div className="space-y-4 max-h-[200px] overflow-auto pr-2">
+            {priceAlerts.length > 0 ? (
+              priceAlerts.map((alert) => (
+                <div key={alert.ticker} className="flex items-center justify-between p-2 rounded-lg bg-slate-800/50 border border-border">
+                  <div>
+                    <p className="font-bold">{alert.ticker}</p>
+                    <p className="text-[10px] text-muted-foreground tracking-tight">
+                      Price: ${alert.price.toFixed(2)} | MOS: ${alert.mosPrice.toFixed(2)}
+                    </p>
+                  </div>
+                  <span className={cn(
+                    "text-[10px] font-black px-2 py-1 rounded-full uppercase",
+                    alert.type === 'BUY_NOW' ? "bg-green-500 text-green-950" : "bg-yellow-500 text-yellow-950"
+                  )}>
+                    {alert.type === 'BUY_NOW' ? 'BUY NOW' : 'NEAR MOS'}
+                  </span>
+                </div>
+              ))
+            ) : (
+              <p className="text-sm text-muted-foreground italic">No price alerts at this time.</p>
+            )}
+          </div>
+        </div>
+
         <div className="p-6 bg-card border border-border rounded-2xl">
           <h3 className="text-sm font-bold mb-4 uppercase tracking-wider text-muted-foreground">Recent Activity</h3>
           <div className="space-y-4">
