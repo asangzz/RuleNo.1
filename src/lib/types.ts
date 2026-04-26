@@ -39,6 +39,7 @@ export interface AnalysisResult {
   meaning: string;
   moat: string;
   management: string;
+  managementScore: number; // 1-10
   isWonderful: boolean;
   riskScore: number;
   summary: string;
@@ -48,6 +49,15 @@ export interface ComparisonResult {
   comparisons: AnalysisResult[];
   winnerTicker: string;
   winnerReasoning: string;
+}
+
+export interface PriceAlert {
+  ticker: string;
+  name: string;
+  currentPrice: number;
+  mosPrice: number;
+  stickerPrice: number;
+  signal: 'BUY_NOW' | 'NEAR_MOS';
 }
 
 export type TransactionType = 'BUY' | 'SELL';
