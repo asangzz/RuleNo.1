@@ -28,3 +28,41 @@ body {
   background: var(--background);
   color: var(--foreground);
 }
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: white !important;
+    color: black !important;
+  }
+
+  .bg-card {
+    background: white !important;
+    border: 1px solid #e2e8f0 !important;
+  }
+
+  .text-muted-foreground {
+    color: #64748b !important;
+  }
+
+  .bg-purple-500 {
+    background-color: #a855f7 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .bg-slate-800 {
+    background-color: #1e293b !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .bg-accent {
+    background-color: #3b82f6 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

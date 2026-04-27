@@ -11,6 +11,7 @@ import {
 } from "@/lib/rule-one";
 import { cn } from "@/lib/utils";
 import { getPortfolio } from "./portfolio/actions";
+import { PriceAlert } from "@/lib/types";
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -19,33 +20,78 @@ export default function DashboardPage() {
     watchlist: 0,
     portfolioValue: 0
   });
+  const [priceAlerts, setPriceAlerts] = useState<PriceAlert[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchStats = useCallback(async () => {
     if (!user) {
-      setLoading(false);
-      return;
+      if (process.env.NEXT_PUBLIC_MOCK_AUTH !== 'true') {
+        setLoading(false);
+        return;
+      }
     }
     try {
+      if (process.env.NEXT_PUBLIC_MOCK_AUTH === 'true') {
+        // Provide mock watchlist and alerts for verification
+        setStats(prev => ({
+          ...prev,
+          wonderful: 1,
+          watchlist: 2
+        }));
+        setPriceAlerts([
+          { ticker: "AAPL", currentPrice: 150.00, mosPrice: 160.00, type: 'BUY_NOW' },
+          { ticker: "MSFT", currentPrice: 310.00, mosPrice: 300.00, type: 'NEAR_MOS' }
+        ]);
+
+        const portfolioData = await getPortfolio();
+        setStats(prev => ({ ...prev, portfolioValue: portfolioData.totalValue }));
+        setLoading(false);
+        return;
+      }
+
       // Fetch user settings
-      const settingsRef = doc(db, "users", user.uid, "settings", "profile");
+      const settingsRef = doc(db, "users", user!.uid, "settings", "profile");
       const settingsSnap = await getDoc(settingsRef);
       const targetMOS = settingsSnap.exists() ? settingsSnap.data().targetMOS : 50;
 
-      const q = query(collection(db, "users", user.uid, "watchlist"));
+      const q = query(collection(db, "users", user!.uid, "watchlist"));
       const querySnapshot = await getDocs(q);
       const watchlistCount = querySnapshot.docs.length;
 
       let wonderfulCount = 0;
+      const alerts: PriceAlert[] = [];
+
       querySnapshot.docs.forEach(doc => {
         const data = doc.data();
         const futurePE = estimateFuturePE(data.growthRate, data.historicalHighPE);
         const stickerPrice = calculateStickerPrice(data.eps, data.growthRate, futurePE);
         const mosPrice = calculateMOSPrice(stickerPrice, targetMOS);
+
         if (data.currentPrice <= mosPrice) {
           wonderfulCount++;
+          alerts.push({
+            ticker: data.ticker,
+            currentPrice: data.currentPrice,
+            mosPrice: mosPrice,
+            type: 'BUY_NOW'
+          });
+        } else if (data.currentPrice <= mosPrice * 1.1) {
+          alerts.push({
+            ticker: data.ticker,
+            currentPrice: data.currentPrice,
+            mosPrice: mosPrice,
+            type: 'NEAR_MOS'
+          });
         }
       });
+
+      // Sort alerts: BUY_NOW first
+      alerts.sort((a, b) => {
+        if (a.type === 'BUY_NOW' && b.type !== 'BUY_NOW') return -1;
+        if (a.type !== 'BUY_NOW' && b.type === 'BUY_NOW') return 1;
+        return 0;
+      });
+      setPriceAlerts(alerts);
 
       // Fetch portfolio value
       const portfolioData = await getPortfolio();
@@ -76,7 +122,7 @@ export default function DashboardPage() {
         <p className="text-muted-foreground">Welcome back. Your investment journey is on track.</p>
       </header>
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         <div className="p-6 bg-card border border-border rounded-2xl shadow-sm">
           <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">Wonderful Businesses</h3>
           <div className="flex items-baseline gap-2 mt-2">
@@ -88,13 +134,50 @@ export default function DashboardPage() {
           <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">Total Watchlist</h3>
           <p className="text-4xl font-bold mt-2">{loading ? "..." : stats.watchlist}</p>
         </div>
-        <div className="p-6 bg-card border border-border rounded-2xl shadow-sm">
+        <div className="p-6 bg-card border border-border rounded-2xl shadow-sm lg:col-span-2">
           <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">Portfolio Value</h3>
           <p className="text-4xl font-bold mt-2">
             {loading ? "..." : `$${stats.portfolioValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
           </p>
         </div>
       </div>
+
+      {priceAlerts.length > 0 && (
+        <div className="space-y-4">
+          <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-[0.2em]">Price Alerts</h3>
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {priceAlerts.map((alert) => (
+              <div
+                key={alert.ticker}
+                className={cn(
+                  "p-4 border rounded-2xl flex items-center justify-between transition-all hover:scale-[1.02]",
+                  alert.type === 'BUY_NOW'
+                    ? "bg-green-500/10 border-green-500/20"
+                    : "bg-orange-500/10 border-orange-500/20"
+                )}
+              >
+                <div>
+                  <h4 className="font-black text-lg">{alert.ticker}</h4>
+                  <p className="text-xs text-muted-foreground">
+                    Price: <span className="font-bold text-foreground">${alert.currentPrice.toFixed(2)}</span>
+                  </p>
+                </div>
+                <div className="text-right">
+                  <span className={cn(
+                    "text-[10px] font-black px-2 py-1 rounded-full uppercase tracking-tighter",
+                    alert.type === 'BUY_NOW' ? "bg-green-500 text-green-950" : "bg-orange-500 text-orange-950"
+                  )}>
+                    {alert.type === 'BUY_NOW' ? 'BUY NOW' : 'NEAR MOS'}
+                  </span>
+                  <p className="text-[10px] text-muted-foreground mt-1 font-bold">
+                    MOS: ${alert.mosPrice.toFixed(2)}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="p-8 bg-card border border-border rounded-2xl">
         <div className="flex items-center justify-between mb-8">
