@@ -74,11 +74,24 @@
     - Added "Portfolio" to the main navigation sidebar.
 - **Robust Backend & Mocking**:
     - Refactored `src/lib/firebase-admin.ts` for safer initialization, preventing crashes when environment variables are missing.
-    - Enhanced server actions to support `NEXT_PUBLIC_MOCK_AUTH` for seamless UI development and automated verification.
+    - Enhanced server actions and Firebase client initialization to support `NEXT_PUBLIC_MOCK_AUTH` for seamless UI development and automated verification.
 - **UI/UX Consistency**:
     - Maintained LifeGrid aesthetic with minimalist cards, grids, and dark mode styling.
 
+## [Advanced Analysis & Dashboard] - 2024-05-29
+- **Management Scorecard**:
+    - Added a numerical `managementScore` (1-10) to AI business analysis and comparisons.
+    - Implemented a 10-segment grid visualization for the scorecard, matching the LifeGrid aesthetic.
+- **Price Alerts**:
+    - Added a "Price Alerts" section to the Command Center dashboard.
+    - Automatically identifies "BUY NOW" (Price <= MOS) and "NEAR MOS" (within 10%) opportunities from the user's watchlist.
+- **PDF Export Optimization**:
+    - Enhanced the "Download Report PDF" feature with print-specific CSS.
+    - Implemented `.no-print` utility to hide navigation and buttons during export.
+    - Forced background colors for grid visualizations in print mode to ensure high-quality reports.
+- **Refined UI**:
+    - Added custom scrollbars and subtle hover effects for a more premium feel.
+
 ### Next Steps:
-- Implement PDF export for business analysis reports.
-- Add "Management" scorecard based on CEO performance metrics.
-- Add "Price Alerts" for tickers in the watchlist approaching MOS.
+- Implement automated weekly portfolio performance reports.
+- Integrate real-time news sentiment analysis for watchlist tickers.
