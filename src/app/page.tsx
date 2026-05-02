@@ -19,6 +19,7 @@ export default function DashboardPage() {
     watchlist: 0,
     portfolioValue: 0
   });
+  const [alerts, setAlerts] = useState<{ ticker: string; status: 'BUY_NOW' | 'NEAR_MOS'; price: number; mos: number }[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchStats = useCallback(async () => {
@@ -37,14 +38,37 @@ export default function DashboardPage() {
       const watchlistCount = querySnapshot.docs.length;
 
       let wonderfulCount = 0;
+      const priceAlerts: { ticker: string; status: 'BUY_NOW' | 'NEAR_MOS'; price: number; mos: number }[] = [];
+
       querySnapshot.docs.forEach(doc => {
         const data = doc.data();
         const futurePE = estimateFuturePE(data.growthRate, data.historicalHighPE);
         const stickerPrice = calculateStickerPrice(data.eps, data.growthRate, futurePE);
         const mosPrice = calculateMOSPrice(stickerPrice, targetMOS);
+
         if (data.currentPrice <= mosPrice) {
           wonderfulCount++;
+          priceAlerts.push({
+            ticker: data.ticker,
+            status: 'BUY_NOW',
+            price: data.currentPrice,
+            mos: mosPrice
+          });
+        } else if (data.currentPrice <= mosPrice * 1.1) {
+          priceAlerts.push({
+            ticker: data.ticker,
+            status: 'NEAR_MOS',
+            price: data.currentPrice,
+            mos: mosPrice
+          });
         }
+      });
+
+      // Sort alerts: BUY_NOW first
+      priceAlerts.sort((a, b) => {
+        if (a.status === 'BUY_NOW' && b.status !== 'BUY_NOW') return -1;
+        if (a.status !== 'BUY_NOW' && b.status === 'BUY_NOW') return 1;
+        return 0;
       });
 
       // Fetch portfolio value
@@ -55,6 +79,7 @@ export default function DashboardPage() {
         watchlist: watchlistCount,
         portfolioValue: portfolioData.totalValue
       });
+      setAlerts(priceAlerts);
     } catch (error) {
       console.error("Error fetching stats:", error);
     } finally {
@@ -131,6 +156,36 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
+        <div className="p-6 bg-card border border-border rounded-2xl">
+          <h3 className="text-sm font-bold mb-4 uppercase tracking-wider text-muted-foreground">Price Alerts</h3>
+          <div className="space-y-4">
+            {loading ? (
+              <p className="text-xs text-muted-foreground">Scanning watchlist...</p>
+            ) : alerts.length > 0 ? (
+              alerts.slice(0, 5).map((alert) => (
+                <div key={alert.ticker} className="flex items-center justify-between p-3 bg-slate-900/50 rounded-xl border border-border/50">
+                  <div className="flex items-center gap-3">
+                    <div className={cn(
+                      "w-2 h-2 rounded-full",
+                      alert.status === 'BUY_NOW' ? "bg-green-500 animate-pulse" : "bg-yellow-500"
+                    )}></div>
+                    <div>
+                      <p className="text-sm font-bold">{alert.ticker}</p>
+                      <p className="text-[10px] text-muted-foreground uppercase">{alert.status === 'BUY_NOW' ? 'On Sale' : 'Approaching MOS'}</p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-sm font-bold">${alert.price.toFixed(2)}</p>
+                    <p className="text-[10px] text-muted-foreground">MOS: ${alert.mos.toFixed(2)}</p>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <p className="text-sm text-muted-foreground italic">No price alerts at this time.</p>
+            )}
+          </div>
+        </div>
+
         <div className="p-6 bg-card border border-border rounded-2xl">
           <h3 className="text-sm font-bold mb-4 uppercase tracking-wider text-muted-foreground">Recent Activity</h3>
           <div className="space-y-4">
