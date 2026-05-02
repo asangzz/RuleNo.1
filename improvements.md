@@ -78,7 +78,18 @@
 - **UI/UX Consistency**:
     - Maintained LifeGrid aesthetic with minimalist cards, grids, and dark mode styling.
 
+## [Advanced Analysis & Dashboard Alerts] - 2024-05-29
+- **Management Scorecard**:
+    - Enhanced AI analysis to include a numerical `managementScore` (1-10).
+    - Visualized the score using a 10-segment LifeGrid-style grid with `bg-purple-500`.
+- **Dashboard Price Alerts**:
+    - Implemented "Price Alerts" section on the Command Center.
+    - Automatically identifies "BUY NOW" (price <= MOS) and "NEAR MOS" (within 10%) opportunities.
+    - Prioritizes alerts with a custom sort and animated pulses for active buy signals.
+- **PDF Export Optimization**:
+    - Added print-specific CSS to preserve grid colors and hide navigation in PDF reports.
+    - Improved build-time stability by fixing Firebase initialization in mock mode.
+
 ### Next Steps:
-- Implement PDF export for business analysis reports.
-- Add "Management" scorecard based on CEO performance metrics.
-- Add "Price Alerts" for tickers in the watchlist approaching MOS.
+- Implement email notifications for price alerts.
+- Add "Payback Time" visualization to the analysis report.
