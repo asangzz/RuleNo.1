@@ -78,7 +78,24 @@
 - **UI/UX Consistency**:
     - Maintained LifeGrid aesthetic with minimalist cards, grids, and dark mode styling.
 
+## [UI/UX & Rule No. 1 Enhancements] - 2024-05-29
+- **Price Alerts System**:
+    - Implemented a "Price Alerts" section on the Dashboard that automatically identifies "Buy Now" (price ≤ MOS) and "Near MOS" (price ≤ MOS * 1.1) opportunities from the user's watchlist.
+    - Added custom sorting logic to prioritize "Buy Now" signals.
+- **Management Scorecard**:
+    - Enhanced AI analysis to provide a numerical "Management Score" (1-10).
+    - Visualized leadership quality using a minimalist 10-segment grid matching the LifeGrid aesthetic.
+    - Updated `AnalysisResult` and `ComparisonResult` types and AI prompts for data consistency.
+- **Rule No. 1 Logic Centralization**:
+    - Created `calculateRuleOneMetrics` and `isPriceAtMOS` in `src/lib/rule-one.ts` to standardize calculations across the app.
+- **PDF Export Optimization**:
+    - Implemented `@media print` CSS rules in `src/app/globals.css` to ensure high-quality PDF reports.
+    - Added `.no-print` utility class to hide navigation and UI-only elements during export.
+    - Forced background color preservation for grid visualizations in print mode.
+- **Build & Dev Experience**:
+    - Improved Firebase initialization to support static generation even without environment variables when `NEXT_PUBLIC_MOCK_AUTH` is enabled.
+
 ### Next Steps:
-- Implement PDF export for business analysis reports.
-- Add "Management" scorecard based on CEO performance metrics.
-- Add "Price Alerts" for tickers in the watchlist approaching MOS.
+- Implement automated email/browser notifications for Price Alerts.
+- Add support for custom notes and tags on watchlist items.
+- Integrate more detailed sector analysis in the AI deep-dives.

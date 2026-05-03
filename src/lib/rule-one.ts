@@ -8,10 +8,52 @@ export interface RuleOneMetrics {
   currentPrice: number;
   eps: number;
   growthRate: number; // as a decimal, e.g., 0.15 for 15%
-  peRatio: number; // Estimated future PE
+  futurePE: number;
   stickerPrice: number;
   mosPrice: number;
-  isWonderful: boolean;
+  discountToMOS: number; // Percentage discount to MOS price
+}
+
+/**
+ * Calculates all Rule No. 1 metrics for a given ticker.
+ *
+ * @param ticker Stock ticker
+ * @param currentPrice Current price
+ * @param eps Current EPS
+ * @param growthRate Estimated growth rate (decimal)
+ * @param historicalHighPE Optional historical high PE
+ * @param targetMOS Target Margin of Safety (default 50)
+ */
+export function calculateRuleOneMetrics(
+  ticker: string,
+  currentPrice: number,
+  eps: number,
+  growthRate: number,
+  historicalHighPE?: number,
+  targetMOS: number = 50
+): RuleOneMetrics {
+  const futurePE = estimateFuturePE(growthRate, historicalHighPE);
+  const stickerPrice = calculateStickerPrice(eps, growthRate, futurePE);
+  const mosPrice = calculateMOSPrice(stickerPrice, targetMOS);
+  const discountToMOS = ((mosPrice - currentPrice) / mosPrice) * 100;
+
+  return {
+    ticker,
+    currentPrice,
+    eps,
+    growthRate,
+    futurePE,
+    stickerPrice,
+    mosPrice,
+    discountToMOS
+  };
+}
+
+/**
+ * Determines if the current price is at or below the Margin of Safety.
+ */
+export function isPriceAtMOS(currentPrice: number, mosPrice: number): boolean {
+  return currentPrice <= mosPrice;
 }
 
 /**
