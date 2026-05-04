@@ -117,3 +117,36 @@ export function analyzeWonderfulBusiness(
 ): boolean {
   return currentPrice <= mosPrice && hasMoat && hasManagement;
 }
+
+/**
+ * Calculates a full set of Rule No. 1 metrics for a ticker.
+ */
+export function calculateRuleOneMetrics(data: {
+  ticker: string;
+  currentPrice: number;
+  eps: number;
+  growthRate: number;
+  historicalHighPE: number;
+}, targetMOS: number = 50): RuleOneMetrics {
+  const futurePE = estimateFuturePE(data.growthRate, data.historicalHighPE);
+  const stickerPrice = calculateStickerPrice(data.eps, data.growthRate, futurePE);
+  const mosPrice = calculateMOSPrice(stickerPrice, targetMOS);
+
+  return {
+    ticker: data.ticker,
+    currentPrice: data.currentPrice,
+    eps: data.eps,
+    growthRate: data.growthRate,
+    peRatio: futurePE,
+    stickerPrice,
+    mosPrice,
+    isWonderful: data.currentPrice <= mosPrice
+  };
+}
+
+/**
+ * Checks if a ticker is at or below its Margin of Safety.
+ */
+export function isPriceAtMOS(currentPrice: number, mosPrice: number): boolean {
+  return currentPrice <= mosPrice;
+}

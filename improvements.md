@@ -78,7 +78,22 @@
 - **UI/UX Consistency**:
     - Maintained LifeGrid aesthetic with minimalist cards, grids, and dark mode styling.
 
+## [Management Score & Price Alerts] - 2024-05-29
+- **Management Scorecard**:
+    - Enhanced AI business analysis with a numerical `managementScore` (1-10) for qualitative leadership evaluation.
+    - Implemented a 10-segment LifeGrid-style grid visualization for Management scores in `src/app/analysis/page.tsx`.
+- **Dashboard Price Alerts**:
+    - Developed a "Price Alerts" section on the Command Center dashboard to automatically identify buy opportunities from the user's watchlist.
+    - Categorized alerts into "Buy Now" (price ≤ MOS) and "Near MOS" (within 10% of MOS).
+    - Integrated `calculateRuleOneMetrics` utility for consistent application of Phil Town's principles.
+- **PDF Export Optimization**:
+    - Optimized the application for PDF report generation using `@media print` CSS rules.
+    - Ensured visual grids (heatmaps, scorecards) are preserved in print mode by forcing background colors and hiding navigation/interactive elements.
+- **Environment & Build Robustness**:
+    - Fixed a critical build-time failure by enabling mock Firebase initialization when `NEXT_PUBLIC_MOCK_AUTH` is active.
+    - Improved TypeScript safety across core dashboard components.
+
 ### Next Steps:
-- Implement PDF export for business analysis reports.
-- Add "Management" scorecard based on CEO performance metrics.
-- Add "Price Alerts" for tickers in the watchlist approaching MOS.
+- Implement automated weekly email summaries for watchlist price alerts.
+- Add "Moat" durability scoring using historical margin stability analysis.
+- Integrate direct news feed for watchlist tickers using Gemini to summarize key sentiment changes.
