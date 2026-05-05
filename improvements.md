@@ -78,7 +78,20 @@
 - **UI/UX Consistency**:
     - Maintained LifeGrid aesthetic with minimalist cards, grids, and dark mode styling.
 
+## [Reporting & Analytics] - 2024-05-29
+- **Management Scorecard**:
+    - Integrated a numerical `managementScore` (1-10) into AI business analysis and comparisons.
+    - Implemented a 10-segment grid visualization for leadership quality, following the LifeGrid design language.
+- **PDF Export Optimization**:
+    - Added `@media print` CSS rules to ensure high-quality analysis reports.
+    - Implemented a `.no-print` utility class to hide non-essential UI elements during export.
+    - Optimized color preservation for grids and accents in print mode.
+- **Dashboard Price Alerts**:
+    - Developed a real-time "Price Alerts" engine for the main dashboard.
+    - Categorizes watchlist items into "BUY NOW" (Price ≤ MOS) and "NEAR MOS" (within 10% of MOS).
+    - Implemented prioritized sorting based on signal strength and discount percentage.
+
 ### Next Steps:
-- Implement PDF export for business analysis reports.
-- Add "Management" scorecard based on CEO performance metrics.
-- Add "Price Alerts" for tickers in the watchlist approaching MOS.
+- Implement dividend tracking and yield-on-cost metrics for the Portfolio.
+- Add "Sector Allocation" pie chart to the Portfolio page.
+- Integrate news sentiment analysis for watchlist tickers.

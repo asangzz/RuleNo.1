@@ -19,6 +19,13 @@ export default function DashboardPage() {
     watchlist: 0,
     portfolioValue: 0
   });
+  const [alerts, setAlerts] = useState<{
+    ticker: string;
+    type: "BUY_NOW" | "NEAR_MOS";
+    price: number;
+    mosPrice: number;
+    discountToMOS: number;
+  }[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchStats = useCallback(async () => {
@@ -37,15 +44,44 @@ export default function DashboardPage() {
       const watchlistCount = querySnapshot.docs.length;
 
       let wonderfulCount = 0;
+      const newAlerts: typeof alerts = [];
+
       querySnapshot.docs.forEach(doc => {
         const data = doc.data();
         const futurePE = estimateFuturePE(data.growthRate, data.historicalHighPE);
         const stickerPrice = calculateStickerPrice(data.eps, data.growthRate, futurePE);
         const mosPrice = calculateMOSPrice(stickerPrice, targetMOS);
-        if (data.currentPrice <= mosPrice) {
+        const currentPrice = data.currentPrice;
+
+        if (currentPrice <= mosPrice) {
           wonderfulCount++;
+          newAlerts.push({
+            ticker: data.ticker,
+            type: "BUY_NOW",
+            price: currentPrice,
+            mosPrice,
+            discountToMOS: ((mosPrice - currentPrice) / mosPrice) * 100
+          });
+        } else if (currentPrice <= mosPrice * 1.1) {
+          newAlerts.push({
+            ticker: data.ticker,
+            type: "NEAR_MOS",
+            price: currentPrice,
+            mosPrice,
+            discountToMOS: ((mosPrice - currentPrice) / mosPrice) * 100
+          });
         }
       });
+
+      // Sort alerts: BUY_NOW first, then by highest discount
+      newAlerts.sort((a, b) => {
+        if (a.type === b.type) {
+          return b.discountToMOS - a.discountToMOS;
+        }
+        return a.type === "BUY_NOW" ? -1 : 1;
+      });
+
+      setAlerts(newAlerts);
 
       // Fetch portfolio value
       const portfolioData = await getPortfolio();
@@ -132,23 +168,40 @@ export default function DashboardPage() {
 
       <div className="grid gap-6 md:grid-cols-2">
         <div className="p-6 bg-card border border-border rounded-2xl">
-          <h3 className="text-sm font-bold mb-4 uppercase tracking-wider text-muted-foreground">Recent Activity</h3>
+          <h3 className="text-sm font-bold mb-4 uppercase tracking-wider text-muted-foreground">Price Alerts</h3>
           <div className="space-y-4">
-            <div className="flex items-center gap-4">
-              <div className="w-2 h-2 rounded-full bg-accent"></div>
-              <p className="text-sm">Added <span className="font-bold">AAPL</span> to Watchlist</p>
-              <span className="ml-auto text-xs text-muted-foreground">2d ago</span>
-            </div>
-            <div className="flex items-center gap-4">
-              <div className="w-2 h-2 rounded-full bg-green-500"></div>
-              <p className="text-sm"><span className="font-bold">MSFT</span> hit MOS Price</p>
-              <span className="ml-auto text-xs text-muted-foreground">5d ago</span>
-            </div>
-            <div className="flex items-center gap-4">
-              <div className="w-2 h-2 rounded-full bg-slate-700"></div>
-              <p className="text-sm">Started analysis for <span className="font-bold">TSLA</span></p>
-              <span className="ml-auto text-xs text-muted-foreground">1w ago</span>
-            </div>
+            {loading ? (
+              <p className="text-sm text-muted-foreground animate-pulse">Scanning market opportunities...</p>
+            ) : alerts.length > 0 ? (
+              alerts.slice(0, 5).map((alert) => (
+                <div key={alert.ticker} className="flex items-center gap-4">
+                  <div className={cn(
+                    "w-2 h-2 rounded-full",
+                    alert.type === "BUY_NOW" ? "bg-green-500 animate-pulse" : "bg-yellow-500"
+                  )}></div>
+                  <div className="flex-1">
+                    <p className="text-sm">
+                      <span className="font-bold">{alert.ticker}</span>
+                      {alert.type === "BUY_NOW" ? " is " : " is near "}
+                      <span className={cn("font-bold", alert.type === "BUY_NOW" ? "text-green-500" : "text-yellow-500")}>
+                        Margin of Safety
+                      </span>
+                    </p>
+                    <p className="text-[10px] text-muted-foreground uppercase font-bold">
+                      Price: ${alert.price.toFixed(2)} • MOS: ${alert.mosPrice.toFixed(2)}
+                    </p>
+                  </div>
+                  <span className={cn(
+                    "text-xs font-bold px-2 py-1 rounded-md",
+                    alert.type === "BUY_NOW" ? "bg-green-500/10 text-green-500" : "bg-yellow-500/10 text-yellow-500"
+                  )}>
+                    {alert.discountToMOS >= 0 ? `${alert.discountToMOS.toFixed(1)}% OFF` : `${Math.abs(alert.discountToMOS).toFixed(1)}% OVER`}
+                  </span>
+                </div>
+              ))
+            ) : (
+              <p className="text-sm text-muted-foreground italic">No immediate buy signals found in your watchlist.</p>
+            )}
           </div>
         </div>
 
