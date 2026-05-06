@@ -7,10 +7,13 @@ import { useAuth } from "@/context/AuthContext";
 import {
   calculateStickerPrice,
   calculateMOSPrice,
-  estimateFuturePE
+  estimateFuturePE,
+  isPriceAtMOS,
+  isNearMOS
 } from "@/lib/rule-one";
 import { cn } from "@/lib/utils";
 import { getPortfolio } from "./portfolio/actions";
+import { PriceAlert } from "@/lib/types";
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -19,6 +22,7 @@ export default function DashboardPage() {
     watchlist: 0,
     portfolioValue: 0
   });
+  const [alerts, setAlerts] = useState<PriceAlert[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchStats = useCallback(async () => {
@@ -37,15 +41,43 @@ export default function DashboardPage() {
       const watchlistCount = querySnapshot.docs.length;
 
       let wonderfulCount = 0;
+      const newAlerts: PriceAlert[] = [];
+
       querySnapshot.docs.forEach(doc => {
         const data = doc.data();
         const futurePE = estimateFuturePE(data.growthRate, data.historicalHighPE);
         const stickerPrice = calculateStickerPrice(data.eps, data.growthRate, futurePE);
         const mosPrice = calculateMOSPrice(stickerPrice, targetMOS);
-        if (data.currentPrice <= mosPrice) {
+
+        if (isPriceAtMOS(data.currentPrice, mosPrice)) {
           wonderfulCount++;
+          newAlerts.push({
+            ticker: data.ticker,
+            name: data.name,
+            currentPrice: data.currentPrice,
+            mosPrice,
+            type: 'BUY_NOW',
+            discountToMOS: ((mosPrice - data.currentPrice) / mosPrice) * 100
+          });
+        } else if (isNearMOS(data.currentPrice, mosPrice)) {
+          newAlerts.push({
+            ticker: data.ticker,
+            name: data.name,
+            currentPrice: data.currentPrice,
+            mosPrice,
+            type: 'NEAR_MOS',
+            discountToMOS: ((mosPrice - data.currentPrice) / mosPrice) * 100
+          });
         }
       });
+
+      // Sort alerts: BUY_NOW first, then by discount
+      newAlerts.sort((a, b) => {
+        if (a.type === b.type) return b.discountToMOS - a.discountToMOS;
+        return a.type === 'BUY_NOW' ? -1 : 1;
+      });
+
+      setAlerts(newAlerts);
 
       // Fetch portfolio value
       const portfolioData = await getPortfolio();
@@ -131,6 +163,48 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
+        <div className="p-6 bg-card border border-border rounded-2xl">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Price Alerts</h3>
+            <span className="text-[10px] font-bold bg-accent/10 text-accent px-2 py-0.5 rounded-full">WATCHLIST</span>
+          </div>
+
+          <div className="space-y-3">
+            {loading ? (
+              <p className="text-sm text-muted-foreground animate-pulse">Monitoring prices...</p>
+            ) : alerts.length > 0 ? (
+              alerts.slice(0, 5).map((alert) => (
+                <div key={alert.ticker} className="flex items-center justify-between p-3 rounded-xl bg-slate-900/50 border border-border/50">
+                  <div className="flex items-center gap-3">
+                    <div className={cn(
+                      "w-2 h-2 rounded-full shrink-0",
+                      alert.type === 'BUY_NOW' ? "bg-green-500 animate-pulse" : "bg-amber-500"
+                    )}></div>
+                    <div>
+                      <p className="text-sm font-bold">{alert.ticker}</p>
+                      <p className="text-[10px] text-muted-foreground uppercase">{alert.type.replace('_', ' ')}</p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-sm font-mono">${alert.currentPrice.toFixed(2)}</p>
+                    <p className={cn(
+                      "text-[10px] font-bold",
+                      alert.discountToMOS >= 0 ? "text-green-500" : "text-amber-500"
+                    )}>
+                      {alert.discountToMOS >= 0 ? `${alert.discountToMOS.toFixed(1)}% OFF MOS` : `${Math.abs(alert.discountToMOS).toFixed(1)}% TO MOS`}
+                    </p>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="text-center py-8">
+                <p className="text-sm text-muted-foreground">No active price alerts.</p>
+                <p className="text-[10px] text-muted-foreground/50 uppercase mt-1">Add tickers to watchlist to monitor</p>
+              </div>
+            )}
+          </div>
+        </div>
+
         <div className="p-6 bg-card border border-border rounded-2xl">
           <h3 className="text-sm font-bold mb-4 uppercase tracking-wider text-muted-foreground">Recent Activity</h3>
           <div className="space-y-4">

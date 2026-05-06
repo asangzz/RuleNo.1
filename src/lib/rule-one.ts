@@ -117,3 +117,18 @@ export function analyzeWonderfulBusiness(
 ): boolean {
   return currentPrice <= mosPrice && hasMoat && hasManagement;
 }
+
+/**
+ * Checks if the current price is at or below the Margin of Safety price.
+ */
+export function isPriceAtMOS(currentPrice: number, mosPrice: number): boolean {
+  return currentPrice <= mosPrice;
+}
+
+/**
+ * Checks if the current price is within 10% of the Margin of Safety price.
+ */
+export function isNearMOS(currentPrice: number, mosPrice: number): boolean {
+  if (isPriceAtMOS(currentPrice, mosPrice)) return false;
+  return currentPrice <= mosPrice * 1.1;
+}
