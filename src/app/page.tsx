@@ -19,9 +19,16 @@ export default function DashboardPage() {
     watchlist: 0,
     portfolioValue: 0
   });
+  const [alerts, setAlerts] = useState<{
+    ticker: string;
+    type: 'BUY_NOW' | 'NEAR_MOS';
+    currentPrice: number;
+    mosPrice: number;
+    discountToMOS: number;
+  }[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const fetchStats = useCallback(async () => {
+  const loadData = useCallback(async () => {
     if (!user) {
       setLoading(false);
       return;
@@ -32,19 +39,59 @@ export default function DashboardPage() {
       const settingsSnap = await getDoc(settingsRef);
       const targetMOS = settingsSnap.exists() ? settingsSnap.data().targetMOS : 50;
 
-      const q = query(collection(db, "users", user.uid, "watchlist"));
-      const querySnapshot = await getDocs(q);
-      const watchlistCount = querySnapshot.docs.length;
+      let querySnapshot;
+      let watchlistData: any[] = [];
+
+      if (process.env.NEXT_PUBLIC_MOCK_AUTH === 'true') {
+        watchlistData = [
+          { ticker: 'AAPL', currentPrice: 150, eps: 6.3, growthRate: 15, historicalHighPE: 30 },
+          { ticker: 'MSFT', currentPrice: 400, eps: 11.5, growthRate: 12, historicalHighPE: 35 },
+          { ticker: 'GOOGL', currentPrice: 140, eps: 5.8, growthRate: 18, historicalHighPE: 25 },
+        ];
+      } else {
+        const q = query(collection(db, "users", user.uid, "watchlist"));
+        querySnapshot = await getDocs(q);
+        watchlistData = querySnapshot.docs.map(doc => doc.data());
+      }
+
+      const watchlistCount = watchlistData.length;
 
       let wonderfulCount = 0;
-      querySnapshot.docs.forEach(doc => {
-        const data = doc.data();
+      const priceAlerts: typeof alerts = [];
+
+      watchlistData.forEach(data => {
         const futurePE = estimateFuturePE(data.growthRate, data.historicalHighPE);
         const stickerPrice = calculateStickerPrice(data.eps, data.growthRate, futurePE);
         const mosPrice = calculateMOSPrice(stickerPrice, targetMOS);
-        if (data.currentPrice <= mosPrice) {
+
+        const isBuyNow = data.currentPrice <= mosPrice;
+        const isNearMOS = !isBuyNow && data.currentPrice <= mosPrice * 1.1;
+
+        if (isBuyNow) {
           wonderfulCount++;
+          priceAlerts.push({
+            ticker: data.ticker,
+            type: 'BUY_NOW',
+            currentPrice: data.currentPrice,
+            mosPrice: mosPrice,
+            discountToMOS: ((mosPrice - data.currentPrice) / mosPrice) * 100
+          });
+        } else if (isNearMOS) {
+          priceAlerts.push({
+            ticker: data.ticker,
+            type: 'NEAR_MOS',
+            currentPrice: data.currentPrice,
+            mosPrice: mosPrice,
+            discountToMOS: ((mosPrice - data.currentPrice) / mosPrice) * 100
+          });
         }
+      });
+
+      // Sort alerts: BUY_NOW first, then by highest discount
+      priceAlerts.sort((a, b) => {
+        if (a.type === 'BUY_NOW' && b.type !== 'BUY_NOW') return -1;
+        if (a.type !== 'BUY_NOW' && b.type === 'BUY_NOW') return 1;
+        return b.discountToMOS - a.discountToMOS;
       });
 
       // Fetch portfolio value
@@ -55,6 +102,7 @@ export default function DashboardPage() {
         watchlist: watchlistCount,
         portfolioValue: portfolioData.totalValue
       });
+      setAlerts(priceAlerts);
     } catch (error) {
       console.error("Error fetching stats:", error);
     } finally {
@@ -63,8 +111,8 @@ export default function DashboardPage() {
   }, [user]);
 
   useEffect(() => {
-    fetchStats();
-  }, [fetchStats]);
+    loadData();
+  }, [loadData]);
 
   // Mock data for the heatmap (last 12 months of market consistency)
   const heatmapData = Array.from({ length: 52 }, () => Math.random());
@@ -132,23 +180,41 @@ export default function DashboardPage() {
 
       <div className="grid gap-6 md:grid-cols-2">
         <div className="p-6 bg-card border border-border rounded-2xl">
-          <h3 className="text-sm font-bold mb-4 uppercase tracking-wider text-muted-foreground">Recent Activity</h3>
+          <h3 className="text-sm font-bold mb-4 uppercase tracking-wider text-muted-foreground">Price Alerts</h3>
           <div className="space-y-4">
-            <div className="flex items-center gap-4">
-              <div className="w-2 h-2 rounded-full bg-accent"></div>
-              <p className="text-sm">Added <span className="font-bold">AAPL</span> to Watchlist</p>
-              <span className="ml-auto text-xs text-muted-foreground">2d ago</span>
-            </div>
-            <div className="flex items-center gap-4">
-              <div className="w-2 h-2 rounded-full bg-green-500"></div>
-              <p className="text-sm"><span className="font-bold">MSFT</span> hit MOS Price</p>
-              <span className="ml-auto text-xs text-muted-foreground">5d ago</span>
-            </div>
-            <div className="flex items-center gap-4">
-              <div className="w-2 h-2 rounded-full bg-slate-700"></div>
-              <p className="text-sm">Started analysis for <span className="font-bold">TSLA</span></p>
-              <span className="ml-auto text-xs text-muted-foreground">1w ago</span>
-            </div>
+            {loading ? (
+              <p className="text-sm text-muted-foreground">Loading alerts...</p>
+            ) : alerts.length > 0 ? (
+              alerts.slice(0, 5).map((alert) => (
+                <div key={alert.ticker} className="flex items-center justify-between group cursor-default">
+                  <div className="flex items-center gap-3">
+                    <div className={cn(
+                      "w-2 h-2 rounded-full",
+                      alert.type === 'BUY_NOW' ? "bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.5)]" : "bg-yellow-500"
+                    )}></div>
+                    <div>
+                      <p className="text-sm font-bold">{alert.ticker}</p>
+                      <p className="text-[10px] text-muted-foreground uppercase font-medium">
+                        {alert.type === 'BUY_NOW' ? 'Strong Buy' : 'Approaching MOS'}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-sm font-bold">${alert.currentPrice.toFixed(2)}</p>
+                    <p className={cn(
+                      "text-[10px] font-bold uppercase",
+                      alert.discountToMOS >= 0 ? "text-green-500" : "text-yellow-500"
+                    )}>
+                      {alert.discountToMOS >= 0
+                        ? `${alert.discountToMOS.toFixed(1)}% OFF MOS`
+                        : `${Math.abs(alert.discountToMOS).toFixed(1)}% ABOVE MOS`}
+                    </p>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <p className="text-sm text-muted-foreground">No active price alerts.</p>
+            )}
           </div>
         </div>
 
