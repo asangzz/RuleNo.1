@@ -78,7 +78,26 @@
 - **UI/UX Consistency**:
     - Maintained LifeGrid aesthetic with minimalist cards, grids, and dark mode styling.
 
+## [Management Scorecard & System Robustness] - 2024-05-29
+- **Management Scorecard**:
+    - Integrated a numerical `managementScore` (1-10) into AI business analysis.
+    - Designed a 10-segment grid visualization on the Analysis page to represent leadership quality, matching the LifeGrid aesthetic.
+- **Price Alerts System**:
+    - Implemented a "Price Alerts" engine on the Dashboard that monitors watchlist items.
+    - Logic categorizes tickers as "BUY NOW" (Price ≤ MOS) or "NEAR MOS" (within 10% of MOS).
+    - Added an intelligent sorting algorithm that prioritizes "BUY NOW" signals and highest discounts.
+- **PDF Export & Print Optimization**:
+    - Developed custom `@media print` CSS rules in `src/app/globals.css` to format analysis reports for high-quality PDF export.
+    - Implemented `.no-print` utilities to clean up the UI (hiding sidebar and action buttons) during printing.
+    - Ensured key visualizations like the Management Scorecard grid maintain their colors in print mode.
+- **Build & Firebase Robustness**:
+    - Refactored `firebase-admin.ts` and `firebase.ts` to gracefully handle missing environment variables during build-time and in mock mode.
+    - Replaced unsafe type casting with proper null checks in Portfolio server actions to prevent runtime crashes.
+- **Quality Assurance**:
+    - Fixed a functional bug in the dashboard's alert sorting logic.
+    - Cleaned up development artifacts and verified all changes via automated Playwright visual regression tests.
+
 ### Next Steps:
-- Implement PDF export for business analysis reports.
-- Add "Management" scorecard based on CEO performance metrics.
-- Add "Price Alerts" for tickers in the watchlist approaching MOS.
+- Implement "Meaning" deeper-dive (connecting company mission to user values).
+- Add email/browser notifications for MOS price hits.
+- Integrate SEC filing summaries using RAG (Retrieval-Augmented Generation).
