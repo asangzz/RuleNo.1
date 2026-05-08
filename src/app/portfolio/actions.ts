@@ -10,7 +10,7 @@ const yahooFinance = new YahooFinance({ suppressNotices: ['yahooSurvey'] });
 
 async function getUserId() {
   const sessionCookie = (await cookies()).get('__session')?.value;
-  if (!sessionCookie) return null;
+  if (!sessionCookie || !adminAuth) return null;
 
   try {
     const decodedToken = await adminAuth.verifySessionCookie(sessionCookie, true);
@@ -22,7 +22,7 @@ async function getUserId() {
 
 export async function addTransaction(transaction: Omit<PortfolioTransaction, 'id'>) {
   const userId = await getUserId();
-  if (!userId) throw new Error('Unauthorized');
+  if (!userId || !adminDb) throw new Error('Unauthorized or Database not initialized');
 
   const docRef = await adminDb
     .collection('users')
@@ -40,7 +40,7 @@ export async function addTransaction(transaction: Omit<PortfolioTransaction, 'id
 
 export async function deleteTransaction(transactionId: string) {
   const userId = await getUserId();
-  if (!userId) throw new Error('Unauthorized');
+  if (!userId || !adminDb) throw new Error('Unauthorized or Database not initialized');
 
   await adminDb
     .collection('users')
@@ -57,7 +57,7 @@ export async function getPortfolio(): Promise<PortfolioData> {
   const userId = await getUserId();
 
   // If we're in a mock environment or userId is missing, return mock/empty data
-  if (process.env.NEXT_PUBLIC_MOCK_AUTH === 'true' || !userId) {
+  if (process.env.NEXT_PUBLIC_MOCK_AUTH === 'true' || !userId || !adminDb) {
     if (process.env.NEXT_PUBLIC_MOCK_AUTH === 'true') {
       return {
         holdings: [
