@@ -78,7 +78,24 @@
 - **UI/UX Consistency**:
     - Maintained LifeGrid aesthetic with minimalist cards, grids, and dark mode styling.
 
+## [Management Scorecard & Price Alerts] - 2024-05-29
+- **Management Scorecard**:
+    - Enhanced AI analysis to include a numerical `managementScore` (1-10) evaluating CEO integrity and talent.
+    - Implemented a minimalist 10-segment grid visualization for management quality, matching the LifeGrid aesthetic.
+    - Updated `AnalysisResult` and `ComparisonResult` types and Gemini AI prompts.
+- **Price Alerts (Opportunity Finder)**:
+    - Added a "Price Alerts" section to the Command Center dashboard.
+    - Automatically surfaces "Strong Buy" (Price <= MOS) and "Approaching MOS" (within 10%) signals from the user's watchlist.
+    - Implemented sorting logic to prioritize the best discount opportunities.
+- **PDF Export Optimization**:
+    - Added comprehensive `@media print` rules to ensure reports look professional when saved as PDF.
+    - Styled dark theme elements to be print-friendly using `print-color-adjust: exact`.
+    - Integrated `.no-print` utility to hide UI-only elements (Navigation, Forms, Buttons) during export.
+- **Build & Dev Reliability**:
+    - Improved Firebase initialization to support static generation during build-time even without environment variables.
+    - Standardized `loadData` pattern on the dashboard for consistent mock/real data handling.
+
 ### Next Steps:
-- Implement PDF export for business analysis reports.
-- Add "Management" scorecard based on CEO performance metrics.
-- Add "Price Alerts" for tickers in the watchlist approaching MOS.
+- Implement automated technical analysis (Moving Averages, RSI) for Rule No. 1 "Three Tools".
+- Add "Payback Time" goal tracking and notifications.
+- Enable CSV/Excel export for portfolio transactions.
