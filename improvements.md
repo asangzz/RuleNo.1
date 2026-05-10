@@ -78,7 +78,18 @@
 - **UI/UX Consistency**:
     - Maintained LifeGrid aesthetic with minimalist cards, grids, and dark mode styling.
 
+- **AI-Driven Management Scorecard**:
+    - Enhanced `AnalysisResult` type and AI server actions to include a numerical `managementScore` (1-10).
+    - Implemented a 10-segment grid visualization for management quality, consistent with LifeGrid's design language.
+- **Dashboard Price Alerts**:
+    - Created a "Price Alerts" section on the dashboard to surface "Buy Now" (Price ≤ MOS) and "Near MOS" signals from the user's watchlist.
+    - Implemented intelligent sorting (Buy signals first, then by discount percentage).
+- **PDF Report Optimization**:
+    - Configured `@media print` styles to generate high-quality, minimalist PDF reports for business analysis.
+    - Hid navigation and interactive elements during print mode using the `.no-print` utility.
+- **Robust Firebase Initialization**:
+    - Improved `src/lib/firebase.ts` to handle missing environment variables during build-time static generation when mock mode is enabled.
+
 ### Next Steps:
-- Implement PDF export for business analysis reports.
-- Add "Management" scorecard based on CEO performance metrics.
-- Add "Price Alerts" for tickers in the watchlist approaching MOS.
+- Implement interactive charts for portfolio performance over time.
+- Add "Meaning" analysis tools to help users evaluate business alignment with their values.
