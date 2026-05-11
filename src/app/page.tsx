@@ -11,6 +11,7 @@ import {
 } from "@/lib/rule-one";
 import { cn } from "@/lib/utils";
 import { getPortfolio } from "./portfolio/actions";
+import { PriceAlert } from "@/lib/types";
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -19,6 +20,7 @@ export default function DashboardPage() {
     watchlist: 0,
     portfolioValue: 0
   });
+  const [alerts, setAlerts] = useState<PriceAlert[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchStats = useCallback(async () => {
@@ -26,6 +28,21 @@ export default function DashboardPage() {
       setLoading(false);
       return;
     }
+
+    if (process.env.NEXT_PUBLIC_MOCK_AUTH === "true") {
+      setStats({
+        wonderful: 1,
+        watchlist: 3,
+        portfolioValue: 125430.50
+      });
+      setAlerts([
+        { ticker: 'AAPL', currentPrice: 150.00, mosPrice: 160.00, status: 'BUY_NOW' },
+        { ticker: 'MSFT', currentPrice: 310.00, mosPrice: 300.00, status: 'NEAR_MOS' }
+      ]);
+      setLoading(false);
+      return;
+    }
+
     try {
       // Fetch user settings
       const settingsRef = doc(db, "users", user.uid, "settings", "profile");
@@ -37,15 +54,43 @@ export default function DashboardPage() {
       const watchlistCount = querySnapshot.docs.length;
 
       let wonderfulCount = 0;
+      const priceAlerts: PriceAlert[] = [];
+
       querySnapshot.docs.forEach(doc => {
         const data = doc.data();
         const futurePE = estimateFuturePE(data.growthRate, data.historicalHighPE);
         const stickerPrice = calculateStickerPrice(data.eps, data.growthRate, futurePE);
         const mosPrice = calculateMOSPrice(stickerPrice, targetMOS);
+
         if (data.currentPrice <= mosPrice) {
           wonderfulCount++;
+          priceAlerts.push({
+            ticker: data.ticker,
+            currentPrice: data.currentPrice,
+            mosPrice: mosPrice,
+            status: 'BUY_NOW'
+          });
+        } else if (data.currentPrice <= mosPrice * 1.1) {
+          priceAlerts.push({
+            ticker: data.ticker,
+            currentPrice: data.currentPrice,
+            mosPrice: mosPrice,
+            status: 'NEAR_MOS'
+          });
         }
       });
+
+      // Sort alerts: BUY_NOW first, then by discount percentage
+      priceAlerts.sort((a, b) => {
+        if (a.status === 'BUY_NOW' && b.status !== 'BUY_NOW') return -1;
+        if (a.status !== 'BUY_NOW' && b.status === 'BUY_NOW') return 1;
+
+        const discA = (a.mosPrice - a.currentPrice) / a.mosPrice;
+        const discB = (b.mosPrice - b.currentPrice) / b.mosPrice;
+        return discB - discA;
+      });
+
+      setAlerts(priceAlerts);
 
       // Fetch portfolio value
       const portfolioData = await getPortfolio();
@@ -130,7 +175,45 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="lg:col-span-2 p-6 bg-card border border-border rounded-2xl">
+          <h3 className="text-sm font-bold mb-6 uppercase tracking-wider text-muted-foreground">Price Alerts</h3>
+          {alerts.length > 0 ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {alerts.map((alert) => (
+                <div key={alert.ticker} className="flex items-center justify-between p-4 bg-slate-900/50 border border-border rounded-xl">
+                  <div className="flex items-center gap-3">
+                    <div className={cn(
+                      "w-2 h-8 rounded-full",
+                      alert.status === 'BUY_NOW' ? "bg-green-500" : "bg-accent/50"
+                    )}></div>
+                    <div>
+                      <p className="text-sm font-black">{alert.ticker}</p>
+                      <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-tighter">
+                        {alert.status === 'BUY_NOW' ? 'ON SALE' : 'NEAR MOS'}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-sm font-bold">${alert.currentPrice.toFixed(2)}</p>
+                    <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-tighter">
+                      MOS: ${alert.mosPrice.toFixed(2)}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center py-10 text-center">
+              <div className="w-12 h-12 rounded-full bg-slate-800 flex items-center justify-center mb-4">
+                <span className="text-xl">🔔</span>
+              </div>
+              <p className="text-sm text-muted-foreground">No price alerts at the moment.</p>
+              <p className="text-xs text-muted-foreground mt-1">We&apos;ll notify you when companies in your watchlist go on sale.</p>
+            </div>
+          )}
+        </div>
+
         <div className="p-6 bg-card border border-border rounded-2xl">
           <h3 className="text-sm font-bold mb-4 uppercase tracking-wider text-muted-foreground">Recent Activity</h3>
           <div className="space-y-4">
@@ -151,6 +234,7 @@ export default function DashboardPage() {
             </div>
           </div>
         </div>
+
 
         <div className="p-6 bg-gradient-to-br from-accent/10 to-transparent border border-accent/20 rounded-2xl">
           <h3 className="text-sm font-bold mb-4 uppercase tracking-wider text-accent">Rule No. 1 Tip</h3>
