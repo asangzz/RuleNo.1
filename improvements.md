@@ -78,7 +78,24 @@
 - **UI/UX Consistency**:
     - Maintained LifeGrid aesthetic with minimalist cards, grids, and dark mode styling.
 
+## [Reporting & Deep Dive Analysis] - 2024-05-29
+- **Price Alerts System**:
+    - Implemented a dynamic Price Alerts section on the Dashboard Command Center.
+    - Added logic to identify "BUY NOW" (Price ≤ MOS) and "NEAR MOS" (Price ≤ 1.1 * MOS) signals.
+    - Sorted alerts by priority (BUY NOW first) and discount percentage.
+- **AI Management Scorecard**:
+    - Enhanced the AI Business Analysis with a numerical "Management Integrity & Talent Score" (1-10).
+    - Visualized the score using a minimalist 10-segment grid, adhering to the LifeGrid design language.
+    - Updated AI prompts to provide more detailed leadership quality assessments.
+- **PDF Export Optimization**:
+    - Added professional print styles to the Analysis page, ensuring AI deep-dives can be exported as high-quality PDF reports.
+    - Implemented a `.no-print` utility class to hide navigation elements and interactive forms during export.
+    - Forced background colors and grid visualizations to persist in PDF format.
+- **Build & Reliability Improvements**:
+    - Hardened Firebase initialization logic to support static site generation and mock environments without crashing.
+    - Cleaned up development artifacts and improved server action type safety.
+
 ### Next Steps:
-- Implement PDF export for business analysis reports.
-- Add "Management" scorecard based on CEO performance metrics.
-- Add "Price Alerts" for tickers in the watchlist approaching MOS.
+- Implement "Meaning" sector analysis visualizations (Heatmap of business sectors).
+- Add historical price charting to the Portfolio and Watchlist pages.
+- Integrate automated daily price updates via scheduled Cloud Functions.
