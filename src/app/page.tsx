@@ -11,6 +11,7 @@ import {
 } from "@/lib/rule-one";
 import { cn } from "@/lib/utils";
 import { getPortfolio } from "./portfolio/actions";
+import { PriceAlert } from "@/lib/types";
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -19,32 +20,84 @@ export default function DashboardPage() {
     watchlist: 0,
     portfolioValue: 0
   });
+  const [alerts, setAlerts] = useState<PriceAlert[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchStats = useCallback(async () => {
-    if (!user) {
+    const isMock = process.env.NEXT_PUBLIC_MOCK_AUTH === 'true';
+    if (!user && !isMock) {
       setLoading(false);
       return;
     }
+
     try {
-      // Fetch user settings
-      const settingsRef = doc(db, "users", user.uid, "settings", "profile");
-      const settingsSnap = await getDoc(settingsRef);
-      const targetMOS = settingsSnap.exists() ? settingsSnap.data().targetMOS : 50;
+      interface WatchlistDoc {
+        ticker: string;
+        currentPrice: number;
+        eps: number;
+        growthRate: number;
+        historicalHighPE: number;
+      }
 
-      const q = query(collection(db, "users", user.uid, "watchlist"));
-      const querySnapshot = await getDocs(q);
-      const watchlistCount = querySnapshot.docs.length;
+      let targetMOS = 50;
+      let watchlistDocs: WatchlistDoc[] = [];
 
+      if (user && !isMock) {
+        // Fetch user settings
+        const settingsRef = doc(db, "users", user.uid, "settings", "profile");
+        const settingsSnap = await getDoc(settingsRef);
+        targetMOS = settingsSnap.exists() ? settingsSnap.data().targetMOS : 50;
+
+        const q = query(collection(db, "users", user.uid, "watchlist"));
+        const querySnapshot = await getDocs(q);
+        watchlistDocs = querySnapshot.docs.map(doc => doc.data() as WatchlistDoc);
+      } else if (isMock) {
+        // Use mock data for verification
+        watchlistDocs = [
+          { ticker: 'AAPL', currentPrice: 150, eps: 6.5, growthRate: 15, historicalHighPE: 30 },
+          { ticker: 'MSFT', currentPrice: 380, eps: 11, growthRate: 12, historicalHighPE: 35 },
+          { ticker: 'GOOGL', currentPrice: 140, eps: 5.8, growthRate: 15, historicalHighPE: 25 }
+        ];
+        targetMOS = 50;
+      }
+
+      const watchlistCount = watchlistDocs.length;
       let wonderfulCount = 0;
-      querySnapshot.docs.forEach(doc => {
-        const data = doc.data();
+      const priceAlerts: PriceAlert[] = [];
+
+      watchlistDocs.forEach(data => {
         const futurePE = estimateFuturePE(data.growthRate, data.historicalHighPE);
         const stickerPrice = calculateStickerPrice(data.eps, data.growthRate, futurePE);
         const mosPrice = calculateMOSPrice(stickerPrice, targetMOS);
+
+        const discount = ((mosPrice - data.currentPrice) / mosPrice) * 100;
+
         if (data.currentPrice <= mosPrice) {
           wonderfulCount++;
+          priceAlerts.push({
+            ticker: data.ticker,
+            currentPrice: data.currentPrice,
+            mosPrice: mosPrice,
+            status: 'BUY_NOW',
+            discount
+          });
+        } else if (data.currentPrice <= mosPrice * 1.1) {
+          priceAlerts.push({
+            ticker: data.ticker,
+            currentPrice: data.currentPrice,
+            mosPrice: mosPrice,
+            status: 'NEAR_MOS',
+            discount
+          });
         }
+      });
+
+      // Sort alerts: BUY_NOW first, then by discount percentage
+      priceAlerts.sort((a, b) => {
+        if (a.status === b.status) {
+          return b.discount - a.discount;
+        }
+        return a.status === 'BUY_NOW' ? -1 : 1;
       });
 
       // Fetch portfolio value
@@ -55,6 +108,7 @@ export default function DashboardPage() {
         watchlist: watchlistCount,
         portfolioValue: portfolioData.totalValue
       });
+      setAlerts(priceAlerts);
     } catch (error) {
       console.error("Error fetching stats:", error);
     } finally {
@@ -130,7 +184,43 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="lg:col-span-2 p-6 bg-card border border-border rounded-2xl">
+          <h3 className="text-sm font-bold mb-4 uppercase tracking-wider text-muted-foreground">Price Alerts</h3>
+          <div className="space-y-4">
+            {loading ? (
+              <p className="text-sm text-muted-foreground">Loading alerts...</p>
+            ) : (alerts && alerts.length > 0) ? (
+              alerts.map((alert) => (
+                <div key={alert.ticker} className="flex items-center justify-between p-3 rounded-xl bg-slate-900/50 border border-border/50">
+                  <div className="flex items-center gap-4">
+                    <div className={cn(
+                      "w-2 h-2 rounded-full",
+                      alert.status === 'BUY_NOW' ? "bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.5)]" : "bg-yellow-500"
+                    )}></div>
+                    <div>
+                      <p className="text-sm font-bold">{alert.ticker}</p>
+                      <p className="text-xs text-muted-foreground">
+                        Price: ${alert.currentPrice.toFixed(2)} | MOS: ${alert.mosPrice.toFixed(2)}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <span className={cn(
+                      "text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-tighter",
+                      alert.status === 'BUY_NOW' ? "bg-green-500/10 text-green-500" : "bg-yellow-500/10 text-yellow-500"
+                    )}>
+                      {alert.status === 'BUY_NOW' ? `${alert.discount.toFixed(1)}% DISCOUNT` : 'NEAR MOS'}
+                    </span>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <p className="text-sm text-muted-foreground italic text-center py-4">No active price alerts. Patience is a virtue.</p>
+            )}
+          </div>
+        </div>
+
         <div className="p-6 bg-card border border-border rounded-2xl">
           <h3 className="text-sm font-bold mb-4 uppercase tracking-wider text-muted-foreground">Recent Activity</h3>
           <div className="space-y-4">
