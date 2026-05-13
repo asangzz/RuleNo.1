@@ -10,7 +10,7 @@ const yahooFinance = new YahooFinance({ suppressNotices: ['yahooSurvey'] });
 
 async function getUserId() {
   const sessionCookie = (await cookies()).get('__session')?.value;
-  if (!sessionCookie) return null;
+  if (!sessionCookie || !adminAuth) return null;
 
   try {
     const decodedToken = await adminAuth.verifySessionCookie(sessionCookie, true);
@@ -22,7 +22,7 @@ async function getUserId() {
 
 export async function addTransaction(transaction: Omit<PortfolioTransaction, 'id'>) {
   const userId = await getUserId();
-  if (!userId) throw new Error('Unauthorized');
+  if (!userId || !adminDb) throw new Error('Unauthorized');
 
   const docRef = await adminDb
     .collection('users')
@@ -40,7 +40,7 @@ export async function addTransaction(transaction: Omit<PortfolioTransaction, 'id
 
 export async function deleteTransaction(transactionId: string) {
   const userId = await getUserId();
-  if (!userId) throw new Error('Unauthorized');
+  if (!userId || !adminDb) throw new Error('Unauthorized');
 
   await adminDb
     .collection('users')
@@ -78,6 +78,8 @@ export async function getPortfolio(): Promise<PortfolioData> {
     }
     return { holdings: [], totalValue: 0, totalGainLoss: 0, totalGainLossPercentage: 0 };
   }
+
+  if (!adminDb) return { holdings: [], totalValue: 0, totalGainLoss: 0, totalGainLossPercentage: 0 };
 
   const snapshot = await adminDb
     .collection('users')
