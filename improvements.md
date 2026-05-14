@@ -78,7 +78,22 @@
 - **UI/UX Consistency**:
     - Maintained LifeGrid aesthetic with minimalist cards, grids, and dark mode styling.
 
+- **AI Management Scorecard**:
+    - Enhanced `AnalysisResult` to include a numerical `managementScore` (1-10).
+    - Updated AI analysis and comparison logic to provide qualitative leadership scoring.
+    - Implemented a 10-segment visual grid/heatmap for management scores in the UI, matching the LifeGrid aesthetic.
+- **Price Alerts System**:
+    - Created a "Price Alerts" section on the Command Center dashboard.
+    - Implemented real-time buy signal logic: 'BUY NOW' (price <= MOS) and 'NEAR MOS' (price <= MOS * 1.1).
+    - Added automated sorting to prioritize high-discount opportunities and clear buy signals.
+- **PDF Export Optimization**:
+    - Optimized `@media print` styles to preserve the dark mode aesthetic, cards, and grid visualizations in PDF reports.
+    - Hidden interactive UI elements (navigation, buttons) in print mode for professional report generation.
+- **Robustness & DevExp**:
+    - Refactored Firebase Admin initialization and server actions to handle missing credentials gracefully.
+    - Improved build-time static generation support for mock environments.
+
 ### Next Steps:
-- Implement PDF export for business analysis reports.
-- Add "Management" scorecard based on CEO performance metrics.
-- Add "Price Alerts" for tickers in the watchlist approaching MOS.
+- Implement automated email/push notifications for price alerts.
+- Add sector-based performance heatmaps to the dashboard.
+- Integrate cash flow analysis into the AI business deep-dives.

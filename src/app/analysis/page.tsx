@@ -105,12 +105,29 @@ export default function AnalysisPage() {
               <p className="text-sm leading-relaxed">{singleResult.moat}</p>
             </div>
 
-            <div className="p-6 bg-card border border-border rounded-2xl">
-              <div className="flex justify-between items-start mb-4">
+            <div className="p-6 bg-card border border-border rounded-2xl space-y-4">
+              <div className="flex justify-between items-start">
                 <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Management</h3>
                 <span className="text-xs px-2 py-1 bg-purple-500/10 text-purple-500 rounded-full font-bold">LEADERSHIP</span>
               </div>
-              <p className="text-sm leading-relaxed">{singleResult.management}</p>
+
+              <div>
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-[10px] font-black uppercase tracking-tighter text-muted-foreground">Score: {singleResult.managementScore}/10</span>
+                  <div className="flex gap-0.5">
+                    {Array.from({ length: 10 }).map((_, i) => (
+                      <div
+                        key={i}
+                        className={cn(
+                          "w-3 h-1.5 rounded-full transition-colors",
+                          i < (singleResult?.managementScore || 0) ? "bg-purple-500" : "bg-slate-800"
+                        )}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <p className="text-sm leading-relaxed">{singleResult.management}</p>
+              </div>
             </div>
 
             <div className="p-6 bg-card border border-border rounded-2xl flex flex-col justify-center items-center text-center space-y-2">
@@ -179,7 +196,20 @@ export default function AnalysisPage() {
                     <p className="text-xs line-clamp-3 leading-relaxed text-muted-foreground">{item.moat}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest mb-1">Management</p>
+                    <div className="flex justify-between items-center mb-1">
+                      <p className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Management</p>
+                      <div className="flex gap-0.5">
+                        {Array.from({ length: 10 }).map((_, i) => (
+                          <div
+                            key={i}
+                            className={cn(
+                              "w-1.5 h-1 rounded-full",
+                              i < item.managementScore ? "bg-purple-500" : "bg-slate-800"
+                            )}
+                          />
+                        ))}
+                      </div>
+                    </div>
                     <p className="text-xs line-clamp-3 leading-relaxed text-muted-foreground">{item.management}</p>
                   </div>
                 </div>

@@ -28,3 +28,40 @@ body {
   background: var(--background);
   color: var(--foreground);
 }
+
+@media print {
+  body {
+    background-color: #000000 !important;
+    color: #f8fafc !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .bg-card {
+    background-color: #0f172a !important;
+  }
+
+  .bg-accent {
+    background-color: #3b82f6 !important;
+  }
+
+  .bg-purple-500 {
+    background-color: #a855f7 !important;
+  }
+
+  .bg-green-500 {
+    background-color: #22c55e !important;
+  }
+
+  .bg-slate-800 {
+    background-color: #1e293b !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  nav, .sidebar, button {
+    display: none !important;
+  }
+}
