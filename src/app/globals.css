@@ -28,3 +28,61 @@ body {
   background: var(--background);
   color: var(--foreground);
 }
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: white !important;
+    color: black !important;
+  }
+
+  .bg-card {
+    background: white !important;
+    border: 1px solid #e2e8f0 !important;
+    color: black !important;
+  }
+
+  .text-muted-foreground {
+    color: #64748b !important;
+  }
+
+  .bg-accent {
+    background-color: #3b82f6 !important;
+    print-color-adjust: exact;
+  }
+
+  .bg-purple-500 {
+    background-color: #a855f7 !important;
+    print-color-adjust: exact;
+  }
+
+  .bg-green-500 {
+    background-color: #22c55e !important;
+    print-color-adjust: exact;
+  }
+
+  .bg-slate-800 {
+    background-color: #1e293b !important;
+    print-color-adjust: exact;
+  }
+
+  button {
+    display: none !important;
+  }
+
+  header {
+    margin-bottom: 2rem !important;
+  }
+
+  .grid {
+    display: block !important;
+  }
+
+  .grid > div {
+    margin-bottom: 1.5rem !important;
+    page-break-inside: avoid;
+  }
+}
