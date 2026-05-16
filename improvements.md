@@ -78,7 +78,22 @@
 - **UI/UX Consistency**:
     - Maintained LifeGrid aesthetic with minimalist cards, grids, and dark mode styling.
 
+## [Advanced Insights & Reports] - 2024-05-29
+- **Management Scorecard**:
+    - Added `managementScore` to business analysis, visualized with a minimalist 10-segment grid matching LifeGrid's tracking style.
+    - Updated Gemini 1.5 Pro prompts to provide quantitative leadership scoring.
+- **Price Alerts Dashboard**:
+    - Implemented a "Price Alerts" section in the Command Center.
+    - Automatically surfaces 'BUY NOW' and 'NEAR MOS' opportunities from the user's watchlist.
+    - Added support for mock data alerts in development environments.
+- **PDF Report Export**:
+    - Enhanced the Analysis page with a "Download Report PDF" feature.
+    - Optimized UI for printing by adding `@media print` rules, hiding navigation, and preserving dark theme visualizations.
+- **System Stability**:
+    - Refactored `firebase-admin` initialization to be more robust across different build environments.
+    - Fixed server action imports to prevent build-time Firebase initialization errors.
+
 ### Next Steps:
-- Implement PDF export for business analysis reports.
-- Add "Management" scorecard based on CEO performance metrics.
-- Add "Price Alerts" for tickers in the watchlist approaching MOS.
+- Implement email notifications for Price Alerts.
+- Add "Moat" consistency tracking based on historical financial metrics.
+- Integrate SEC filing summaries using AI for deeper business meaning analysis.
