@@ -9,6 +9,7 @@ import { revalidatePath } from 'next/cache';
 const yahooFinance = new YahooFinance({ suppressNotices: ['yahooSurvey'] });
 
 async function getUserId() {
+  if (!adminAuth) return null;
   const sessionCookie = (await cookies()).get('__session')?.value;
   if (!sessionCookie) return null;
 
@@ -23,6 +24,7 @@ async function getUserId() {
 export async function addTransaction(transaction: Omit<PortfolioTransaction, 'id'>) {
   const userId = await getUserId();
   if (!userId) throw new Error('Unauthorized');
+  if (!adminDb) throw new Error('Database not initialized');
 
   const docRef = await adminDb
     .collection('users')
@@ -41,6 +43,7 @@ export async function addTransaction(transaction: Omit<PortfolioTransaction, 'id
 export async function deleteTransaction(transactionId: string) {
   const userId = await getUserId();
   if (!userId) throw new Error('Unauthorized');
+  if (!adminDb) throw new Error('Database not initialized');
 
   await adminDb
     .collection('users')
@@ -76,6 +79,10 @@ export async function getPortfolio(): Promise<PortfolioData> {
         totalGainLossPercentage: 20
       };
     }
+    return { holdings: [], totalValue: 0, totalGainLoss: 0, totalGainLossPercentage: 0 };
+  }
+
+  if (!adminDb) {
     return { holdings: [], totalValue: 0, totalGainLoss: 0, totalGainLossPercentage: 0 };
   }
 
