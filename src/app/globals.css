@@ -28,3 +28,66 @@ body {
   background: var(--background);
   color: var(--foreground);
 }
+
+@layer utilities {
+  .no-print {
+    @media print {
+      display: none !important;
+    }
+  }
+}
+
+@media print {
+  :root {
+    --background: #ffffff;
+    --foreground: #000000;
+    --border: #e2e8f0;
+    --card: #ffffff;
+  }
+
+  body {
+    background: white !important;
+    color: black !important;
+  }
+
+  .bg-card {
+    border: 1px solid #e2e8f0 !important;
+  }
+
+  .text-muted-foreground {
+    color: #64748b !important;
+  }
+
+  .bg-accent {
+    background-color: #3b82f6 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .bg-green-500 {
+    background-color: #22c55e !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .bg-purple-500 {
+    background-color: #a855f7 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .bg-slate-800 {
+    background-color: #1e293b !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .border-border {
+    border-color: #e2e8f0 !important;
+  }
+
+  /* Force grid visibility */
+  .grid {
+    display: grid !important;
+  }
+}
