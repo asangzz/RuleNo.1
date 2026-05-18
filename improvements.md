@@ -78,7 +78,23 @@
 - **UI/UX Consistency**:
     - Maintained LifeGrid aesthetic with minimalist cards, grids, and dark mode styling.
 
+## [Reporting & Management Scorecard] - 2024-05-29
+- **Price Alerts System**:
+    - Implemented a "Price Alerts" section on the Dashboard that scans the user's watchlist for "Strong Buy" (Price <= MOS) and "Near MOS" (Price within 10%) signals.
+    - Added automated sorting to prioritize active buy opportunities.
+- **AI-Powered CEO Scorecard**:
+    - Updated AI analysis to include a numerical `managementScore` (1-10).
+    - Designed a LifeGrid-inspired 10-segment CEO Scorecard visualization on the Analysis page.
+- **Report Export Readiness**:
+    - Optimized the Analysis page for PDF export using `@media print` CSS rules.
+    - Implemented `.no-print` utility to hide UI elements (Navigation, Buttons) during report generation.
+    - Forced consistent coloring for grid visualizations in print mode.
+- **Developer Experience & Stability**:
+    - Fixed linting errors related to explicit `any` usage and unescaped entities.
+    - Improved build-time stability by handling missing Firebase environment variables in mock environments.
+    - Centralized `PriceAlert` types and `isPriceAtMOS` utility logic.
+
 ### Next Steps:
-- Implement PDF export for business analysis reports.
-- Add "Management" scorecard based on CEO performance metrics.
-- Add "Price Alerts" for tickers in the watchlist approaching MOS.
+- Implement interactive charts for historical EPS/Equity growth on the Analysis page.
+- Add email notifications for "Price Alerts" using Cloud Functions.
+- Implement "Meaning" badges based on user-defined industry interests.

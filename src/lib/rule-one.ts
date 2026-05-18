@@ -15,6 +15,17 @@ export interface RuleOneMetrics {
 }
 
 /**
+ * Determines if the current price is at or below the Margin of Safety (MOS).
+ *
+ * @param currentPrice Current stock price
+ * @param mosPrice Calculated MOS price
+ * @returns boolean
+ */
+export function isPriceAtMOS(currentPrice: number, mosPrice: number): boolean {
+  return currentPrice <= mosPrice;
+}
+
+/**
  * Calculates the Sticker Price of a stock.
  * Formula: (Future EPS * Future PE) / 4
  * The divisor 4 comes from the goal of a 15% annual return (1.15^10 ≈ 4).
